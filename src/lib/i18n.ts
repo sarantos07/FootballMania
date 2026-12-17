@@ -1,0 +1,133 @@
+export const LANGS = ["el", "en"] as const;
+export type Lang = (typeof LANGS)[number];
+export const DEFAULT_LANG: Lang = "el";
+
+export function isLang(value: string): value is Lang {
+  return (LANGS as readonly string[]).includes(value);
+}
+
+const el = {
+  meta: {
+    title: "footballmania — Οι 10 κορυφαίες λίγκες της Ευρώπης",
+    description: "Βαθμολογίες των 10 κορυφαίων πρωταθλημάτων της UEFA σε μια ματιά.",
+  },
+  nav: { overview: "Επισκόπηση", leagues: "Πρωταθλήματα", language: "Γλώσσα" },
+  overview: {
+    title: "Οι 10 κορυφαίες λίγκες της Ευρώπης",
+    subtitle: "Βαθμολογίες σε μια ματιά · Κατάταξη χωρών UEFA",
+    fullTable: "Πλήρης βαθμολογία",
+  },
+  updated: "Ενημέρωση",
+  matchday: "Αγωνιστική",
+  season: "Σεζόν",
+  table: {
+    pos: "#", team: "Ομάδα", p: "Α", w: "Ν", d: "Ι", l: "Η", goals: "Γκολ", gd: "ΔΤ", pts: "Β", form: "Φόρμα",
+    legend: "Α: Αγώνες · Ν: Νίκες · Ι: Ισοπαλίες · Η: Ήττες · ΔΤ: Διαφορά τερμάτων · Β: Βαθμοί",
+    caption: "Βαθμολογία",
+  },
+  zones: { CL: "Champions League", EL: "Europa League", REL: "Υποβιβασμός" },
+  result: { W: "Ν", D: "Ι", L: "Η" },
+  resultLong: { W: "Νίκη", D: "Ισοπαλία", L: "Ήττα" },
+  team: {
+    position: (n: number) => `${n}η θέση`,
+    points: "Βαθμοί",
+    positionLabel: "Θέση",
+    goalsFor: "Γκολ υπέρ",
+    goalsAgainst: "Γκολ κατά",
+    goalDiff: "Διαφορά",
+    form: "Φόρμα · 5 τελευταίοι αγώνες",
+    recent: "Τελευταία αποτελέσματα",
+    upcoming: "Επόμενοι αγώνες",
+    homeAway: "Εντός / Εκτός έδρας",
+    home: "Εντός",
+    away: "Εκτός",
+    homeShort: "Ε",
+    awayShort: "Χ",
+    played: "Αγώνες",
+    wdl: "Ν – Ι – Η",
+    goals: "Γκολ",
+    noUpcoming: "Δεν υπάρχουν προγραμματισμένοι αγώνες.",
+  },
+  footer: "Ενδεικτικά δεδομένα · footballmania © 2026",
+  footerLive: "Δεδομένα: Highlightly · footballmania © 2026",
+  sampleNotice: "Τα ζωντανά δεδομένα δεν είναι διαθέσιμα αυτή τη στιγμή · εμφανίζονται ενδεικτικά δεδομένα.",
+  notFound: { title: "Η σελίδα δεν βρέθηκε", back: "Πίσω στην επισκόπηση" },
+};
+
+export type Dictionary = typeof el;
+
+const en: Dictionary = {
+  meta: {
+    title: "footballmania — Europe's top 10 leagues",
+    description: "Standings for UEFA's top 10 leagues at a glance.",
+  },
+  nav: { overview: "Overview", leagues: "Leagues", language: "Language" },
+  overview: {
+    title: "Europe's top 10 leagues",
+    subtitle: "Standings at a glance · UEFA country ranking",
+    fullTable: "Full table",
+  },
+  updated: "Updated",
+  matchday: "Matchday",
+  season: "Season",
+  table: {
+    pos: "#", team: "Team", p: "P", w: "W", d: "D", l: "L", goals: "Goals", gd: "GD", pts: "Pts", form: "Form",
+    legend: "P: Played · W: Won · D: Drawn · L: Lost · GD: Goal difference · Pts: Points",
+    caption: "Standings",
+  },
+  zones: { CL: "Champions League", EL: "Europa League", REL: "Relegation" },
+  result: { W: "W", D: "D", L: "L" },
+  resultLong: { W: "Win", D: "Draw", L: "Loss" },
+  team: {
+    position: (n: number) => {
+      const s = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
+      return `${n}${s} place`;
+    },
+    points: "Points",
+    positionLabel: "Position",
+    goalsFor: "Goals for",
+    goalsAgainst: "Goals against",
+    goalDiff: "Difference",
+    form: "Form · last 5 matches",
+    recent: "Recent results",
+    upcoming: "Upcoming matches",
+    homeAway: "Home / Away",
+    home: "Home",
+    away: "Away",
+    homeShort: "H",
+    awayShort: "A",
+    played: "Played",
+    wdl: "W – D – L",
+    goals: "Goals",
+    noUpcoming: "No scheduled matches.",
+  },
+  footer: "Sample data · footballmania © 2026",
+  footerLive: "Data: Highlightly · footballmania © 2026",
+  sampleNotice: "Live data is unavailable right now · showing sample data.",
+  notFound: { title: "Page not found", back: "Back to overview" },
+};
+
+const dictionaries: Record<Lang, Dictionary> = { el, en };
+
+export function t(lang: Lang): Dictionary {
+  return dictionaries[lang];
+}
+
+const locales: Record<Lang, string> = { el: "el-GR", en: "en-GB" };
+
+export function formatDate(iso: string, lang: Lang, withYear = false): string {
+  return new Intl.DateTimeFormat(locales[lang], {
+    day: "numeric",
+    month: "short",
+    ...(withYear ? { year: "numeric" } : {}),
+    timeZone: "UTC",
+  }).format(new Date(iso));
+}
+
+export function teamName(team: { name: string; nameEl?: string }, lang: Lang): string {
+  return lang === "el" && team.nameEl ? team.nameEl : team.name;
+}
+
+export function signed(n: number): string {
+  return n > 0 ? `+${n}` : String(n);
+}

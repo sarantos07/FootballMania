@@ -1,0 +1,153 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Crest, FormDots, MatchList } from "@/components/football";
+import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { LEAGUE_CODES, data, isLeagueCode } from "@/lib/data";
+import { getStandings, getTeam } from "@/lib/data/queries";
+import { isLang, signed, t, teamName } from "@/lib/i18n";
+import { paths } from "@/lib/paths";
+
+export async function generateStaticParams() {
+  // A metered API can't afford every team page at build time: prerender one
+  // (required by Cache Components) and render the rest on first visit.
+  const codes = data.prerenderAllTeams ? LEAGUE_CODES : LEAGUE_CODES.slice(0, 1);
+  const all = await Promise.all(
+    codes.map(async (code) => {
+      const rows = await getStandings(code);
+      return (data.prerenderAllTeams ? rows : rows.slice(0, 1)).map((r) => ({
+        code: code.toLowerCase(),
+        team: r.team.slug,
+      }));
+    }),
+  );
+  return all.flat();
+}
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/league/[code]/[team]">): Promise<Metadata> {
+  const { lang, code, team } = await params;
+  const upper = code.toUpperCase();
+  if (!isLeagueCode(upper) || !isLang(lang)) return {};
+  const detail = await getTeam(upper, team);
+  return detail ? { title: `${teamName(detail.row.team, lang)} · ${detail.league.name}` } : {};
+}
+
+export default async function TeamPage({ params }: PageProps<"/[lang]/league/[code]/[team]">) {
+  const { lang, code, team } = await params;
+  const upper = code.toUpperCase();
+  if (!isLang(lang) || !isLeagueCode(upper)) notFound();
+  const detail = await getTeam(upper, team);
+  if (!detail) notFound();
+
+  const dict = t(lang);
+  const { league, row, recent, upcoming, home, away } = detail;
+  const name = teamName(row.team, lang);
+  const tiles: Array<[string, string]> = [
+    [dict.team.points, String(row.points)],
+    [dict.team.positionLabel, lang === "el" ? `${row.position}η` : `#${row.position}`],
+    [dict.team.goalsFor, String(row.goalsFor)],
+    [dict.team.goalsAgainst, String(row.goalsAgainst)],
+    [dict.team.goalDiff, signed(row.goalDifference)],
+  ];
+
+  return (
+    <div className="page">
+      <SiteHeader lang={lang} current="leagues" />
+      <main className="container">
+        <div className="page-head" style={{ gap: 16 }}>
+          <nav className="breadcrumb body-s muted" aria-label="Breadcrumb">
+            <Link href={paths.overview(lang)}>{dict.nav.overview}</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={paths.league(lang, league.code)}>{league.name}</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{name}</span>
+          </nav>
+          <div className="identity">
+            <Crest team={row.team} size="l" />
+            <div>
+              <h1 className="display-xl">{name}</h1>
+              <p className="muted" style={{ margin: 0 }}>
+                {league.name} · {dict.team.position(row.position)} · {league.country[lang]}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {league.sample && data.source !== "sample" && (
+          <p className="notice body-s" role="status">
+            {dict.sampleNotice}
+          </p>
+        )}
+
+        <section className="stat-tiles" aria-label={dict.team.points}>
+          {tiles.map(([label, value]) => (
+            <div key={label} className="card stat-tile">
+              <span className="label-s muted">{label}</span>
+              <span className="display-l">{value}</span>
+            </div>
+          ))}
+        </section>
+
+        <div className="team-columns">
+          <div className="team-column">
+            <section className="card panel">
+              <h2 className="heading-s">{dict.team.form}</h2>
+              <FormDots form={row.form} lang={lang} large />
+            </section>
+            <section className="card panel">
+              <h2 className="heading-s">{dict.team.recent}</h2>
+              <MatchList matches={recent} teamSlug={row.team.slug} league={league} lang={lang} showResult />
+            </section>
+          </div>
+          <div className="team-column">
+            <section className="card panel">
+              <h2 className="heading-s">{dict.team.upcoming}</h2>
+              {upcoming.length ? (
+                <MatchList matches={upcoming} teamSlug={row.team.slug} league={league} lang={lang} showResult={false} />
+              ) : (
+                <p className="body-s muted">{dict.team.noUpcoming}</p>
+              )}
+            </section>
+            <section className="card panel">
+              <h2 className="heading-s">{dict.team.homeAway}</h2>
+              <table className="split-table">
+                <thead className="label-s">
+                  <tr>
+                    <th scope="col">
+                      <span className="visually-hidden">{dict.table.team}</span>
+                    </th>
+                    <th scope="col">{dict.team.home}</th>
+                    <th scope="col">{dict.team.away}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{dict.team.played}</td>
+                    <td>{home.played}</td>
+                    <td>{away.played}</td>
+                  </tr>
+                  <tr>
+                    <td>{dict.team.wdl}</td>
+                    <td>{`${home.won} – ${home.drawn} – ${home.lost}`}</td>
+                    <td>{`${away.won} – ${away.drawn} – ${away.lost}`}</td>
+                  </tr>
+                  <tr>
+                    <td>{dict.team.goals}</td>
+                    <td>{`${home.goalsFor}:${home.goalsAgainst}`}</td>
+                    <td>{`${away.goalsFor}:${away.goalsAgainst}`}</td>
+                  </tr>
+                  <tr>
+                    <td>{dict.team.points}</td>
+                    <td>{home.points}</td>
+                    <td>{away.points}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+      </main>
+      <SiteFooter lang={lang} />
+    </div>
+  );
+}
