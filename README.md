@@ -9,7 +9,10 @@ Figma design "footballmania — MVP".
 ```bash
 npm install
 npm run dev      # http://localhost:3000 → redirects to /el
-npm run build && npm start
+
+# production build, then serve it
+npm run build
+npm start
 ```
 
 ## Routes
