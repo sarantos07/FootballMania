@@ -754,3 +754,47 @@ button.cta {
 .tie__side--won .tie__name { font-weight: 600; }
 .tie__side--lost { color: var(--color-text-muted); }
 .tie__meta { padding-top: 2px; }
+
+/* Team page: positions in league and Europe */
+.place-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+.place-tile {
+  padding: var(--space-16) 20px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.place-tile__value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.zone-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+.comp-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  min-width: 30px;
+  text-align: center;
+  flex: none;
+}
+.comp-badge--cup {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-surface);
+}
+@media (max-width: 520px) {
+  .place-tiles {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+}

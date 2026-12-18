@@ -150,37 +150,54 @@ export function ZoneLegend({ lang, kind }: { lang: Lang; kind: CompetitionKind }
   );
 }
 
+/** A match from any competition: `competition` and `teamSlug` override the list's own. */
+export type ListedMatch = Match & { competition?: League; teamSlug?: string };
+
+const CUP_SHORT: Partial<Record<League["code"], string>> = { UCL: "CL", UEL: "EL", UECL: "ECL" };
+
 export function MatchList({
   matches,
   teamSlug,
   league,
   lang,
   showResult,
+  showCompetition = false,
 }: {
-  matches: Match[];
+  matches: ListedMatch[];
   teamSlug: string;
   league: League;
   lang: Lang;
   showResult: boolean;
+  /** Tag each match with its competition (for lists mixing league and European matches). */
+  showCompetition?: boolean;
 }) {
   const dict = t(lang);
   return (
     <ul className="match-list">
       {matches.map((m) => {
-        const isHome = m.home.slug === teamSlug;
+        const comp = m.competition ?? league;
+        const isHome = m.home.slug === (m.teamSlug ?? teamSlug);
         const opponent = isHome ? m.away : m.home;
         const played = m.homeGoals !== undefined && m.awayGoals !== undefined;
         const gf = isHome ? m.homeGoals! : m.awayGoals!;
         const ga = isHome ? m.awayGoals! : m.homeGoals!;
         const result: Result | null = played ? (gf > ga ? "W" : gf === ga ? "D" : "L") : null;
         return (
-          <li key={`${m.date}-${opponent.slug}`} className="match-row">
+          <li key={`${comp.code}-${m.date}-${opponent.slug}`} className="match-row">
             <span className="match-row__date body-s muted">{formatDate(m.date, lang)}</span>
+            {showCompetition && (
+              <span
+                className={`comp-badge label-s${comp.kind === "cup" ? " comp-badge--cup" : ""}`}
+                title={comp.name}
+              >
+                {CUP_SHORT[comp.code] ?? dict.team.leagueShort}
+              </span>
+            )}
             <span className="venue-badge label-s" title={isHome ? dict.team.home : dict.team.away}>
               {isHome ? dict.team.homeShort : dict.team.awayShort}
             </span>
             <Crest team={opponent} />
-            <Link href={paths.team(lang, league.code, opponent.slug)} className="match-row__opp" prefetch={false}>
+            <Link href={paths.team(lang, comp.code, opponent.slug)} className="match-row__opp" prefetch={false}>
               {teamName(opponent, lang)}
             </Link>
             <span className="match-row__score">{played ? `${gf} – ${ga}` : m.kickoff}</span>
@@ -248,6 +265,48 @@ export function KnockoutBracket({ rounds, lang }: { rounds: KnockoutRound[]; lan
           ))}
         </div>
       )}
+    </section>
+  );
+}
+
+/** One competition the team plays in, with its position there. */
+export interface Place {
+  league: League;
+  row: StandingRow;
+}
+
+function PlaceTile({ label, place, empty, lang }: { label: string; place?: Place; empty: string; lang: Lang }) {
+  const dict = t(lang);
+  return (
+    <div className="card place-tile">
+      <span className="label-s muted">{label}</span>
+      {place ? (
+        <>
+          <span className="place-tile__value">
+            {place.row.zone && <span className={`zone-dot zone-bar--${place.row.zone}`} aria-hidden="true" />}
+            <span className="display-l">{lang === "el" ? `${place.row.position}η` : `#${place.row.position}`}</span>
+          </span>
+          <span className="body-s">
+            <Link href={paths.team(lang, place.league.code, place.row.team.slug)} prefetch={false}>
+              {place.league.name}
+            </Link>
+            {place.row.zone && <span className="muted"> · {dict.zones[place.row.zone]}</span>}
+          </span>
+        </>
+      ) : (
+        <span className="body-s muted">{empty}</span>
+      )}
+    </div>
+  );
+}
+
+/** The team's position in its domestic league and in its UEFA competition. */
+export function PlacesCard({ domestic, european, lang }: { domestic?: Place; european?: Place; lang: Lang }) {
+  const dict = t(lang);
+  return (
+    <section className="place-tiles" aria-label={dict.team.places}>
+      <PlaceTile label={dict.team.domestic} place={domestic} empty={dict.team.noDomestic} lang={lang} />
+      <PlaceTile label={dict.team.european} place={european} empty={dict.team.notInEurope} lang={lang} />
     </section>
   );
 }

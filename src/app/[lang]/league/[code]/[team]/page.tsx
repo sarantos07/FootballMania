@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Crest, FormDots, MatchList } from "@/components/football";
+import { Crest, FormDots, MatchList, PlacesCard, type ListedMatch, type Place } from "@/components/football";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { LEAGUE_CODES, data, isLeagueCode } from "@/lib/data";
-import { getStandings, getTeam } from "@/lib/data/queries";
+import { findTeamElsewhere, getStandings, getTeam } from "@/lib/data/queries";
 import { isLang, signed, t, teamName } from "@/lib/i18n";
 import { paths } from "@/lib/paths";
 
@@ -42,6 +42,32 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/league/[co
   const dict = t(lang);
   const { league, row, recent, upcoming, home, away } = detail;
   const name = teamName(row.team, lang);
+
+  // The same club in the other kind of competition: its UEFA competition for a
+  // league team, its domestic league for a UEFA competition team.
+  const elsewhere = await findTeamElsewhere(league.code, row.team);
+  const others = await Promise.all(
+    elsewhere.map(async (e) => {
+      try {
+        const detail = await getTeam(e.league.code, e.row.team.slug);
+        // Never mix sample matches into live ones.
+        return { place: e, detail: detail && !!detail.league.sample === !!league.sample ? detail : null };
+      } catch {
+        return { place: e, detail: null }; // its matches are optional here
+      }
+    }),
+  );
+  const here: Place = { league, row };
+  const domestic = league.kind === "league" ? here : elsewhere[0];
+  const european = league.kind === "cup" ? here : elsewhere[0];
+
+  const allUpcoming: ListedMatch[] = [
+    ...upcoming,
+    ...others.flatMap(({ place, detail }) =>
+      (detail?.upcoming ?? []).map((m) => ({ ...m, competition: place.league, teamSlug: place.row.team.slug })),
+    ),
+  ].sort((a, b) => `${a.date} ${a.kickoff}`.localeCompare(`${b.date} ${b.kickoff}`));
+  const mixed = others.some((o) => o.detail?.upcoming.length);
   const tiles: Array<[string, string]> = [
     [dict.team.points, String(row.points)],
     [dict.team.positionLabel, lang === "el" ? `${row.position}η` : `#${row.position}`],
@@ -84,6 +110,8 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/league/[co
           </p>
         )}
 
+        <PlacesCard domestic={domestic} european={european} lang={lang} />
+
         <section className="stat-tiles" aria-label={dict.team.points}>
           {tiles.map(([label, value]) => (
             <div key={label} className="card stat-tile">
@@ -107,8 +135,15 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/league/[co
           <div className="team-column">
             <section className="card panel">
               <h2 className="heading-s">{dict.team.upcoming}</h2>
-              {upcoming.length ? (
-                <MatchList matches={upcoming} teamSlug={row.team.slug} league={league} lang={lang} showResult={false} />
+              {allUpcoming.length ? (
+                <MatchList
+                  matches={allUpcoming}
+                  teamSlug={row.team.slug}
+                  league={league}
+                  lang={lang}
+                  showResult={false}
+                  showCompetition={mixed}
+                />
               ) : (
                 <p className="body-s muted">{dict.team.noUpcoming}</p>
               )}

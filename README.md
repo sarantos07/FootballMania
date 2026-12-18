@@ -58,6 +58,12 @@ used up), the app falls back per league to sample data, or shows a team without
 its matches, and caches that fallback for minutes only. A team that can't be loaded
 at all gets a "data temporarily unavailable" page (`error.tsx`), not a 404.
 
+A team page also shows the club's position in its other competition (its
+UEFA competition for a league team, its domestic league for a UEFA team) and
+mixes both competitions' upcoming matches, tagged with a badge. Clubs are
+matched by the provider's team id, so this reads the cached standings and the
+other competition's (shared, cached) matches only.
+
 UEFA competitions use the same endpoints. Their league-phase zones are fixed
 (1–8 round of 16, 9–24 knockout play-offs, 25–36 out). The knockout bracket comes
 from the competition's matches (rounds "Round of 32" … "Final"); before February,
