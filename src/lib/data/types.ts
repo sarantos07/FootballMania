@@ -81,6 +81,8 @@ export interface TeamDetail {
   upcoming: Match[]; // soonest first
   home: SplitStats;
   away: SplitStats;
+  /** The team's matches couldn't be fetched; recent/upcoming/form are empty. */
+  matchesUnavailable?: boolean;
 }
 
 /**
@@ -88,11 +90,22 @@ export interface TeamDetail {
  * generated sample data; a real API provider can replace it later without
  * touching the UI.
  */
+/**
+ * A provider result. `degraded` means the live source failed and this is a
+ * fallback (sample data or partial data): callers should cache it only briefly
+ * so the live data comes back as soon as the source recovers.
+ */
+export interface Fetched<T> {
+  value: T;
+  degraded: boolean;
+}
+
 export interface DataProvider {
-  getLeagues(): Promise<League[]>;
-  getLeague(code: LeagueCode): Promise<League | null>;
-  getStandings(code: LeagueCode): Promise<StandingRow[]>;
-  getTeam(code: LeagueCode, slug: string): Promise<TeamDetail | null>;
+  getLeagues(): Promise<Fetched<League[]>>;
+  getLeague(code: LeagueCode): Promise<Fetched<League | null>>;
+  getStandings(code: LeagueCode): Promise<Fetched<StandingRow[]>>;
+  /** Resolves to null only when the team does not exist; throws when no data can be loaded. */
+  getTeam(code: LeagueCode, slug: string): Promise<Fetched<TeamDetail | null>>;
   /**
    * Whether every team page may be prerendered at build time. False for
    * metered APIs: team pages are then rendered (and cached) on first visit.

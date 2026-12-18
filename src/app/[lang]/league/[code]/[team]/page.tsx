@@ -78,6 +78,11 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/league/[co
             {dict.sampleNotice}
           </p>
         )}
+        {detail.matchesUnavailable && (
+          <p className="notice body-s" role="status">
+            {dict.matchesUnavailable}
+          </p>
+        )}
 
         <section className="stat-tiles" aria-label={dict.team.points}>
           {tiles.map(([label, value]) => (

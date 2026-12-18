@@ -7,6 +7,7 @@
 import { LEAGUES, type LeagueConfig } from "./leagues";
 import type {
   DataProvider,
+  Fetched,
   League,
   LeagueCode,
   Match,
@@ -255,46 +256,55 @@ export const mockProvider: DataProvider = {
   source: "sample",
 
   async getLeagues() {
-    return LEAGUES.map((l) => season(l.code)!.league);
+    return ok(LEAGUES.map((l) => season(l.code)!.league));
   },
 
   async getLeague(code) {
-    return season(code)?.league ?? null;
+    return ok(season(code)?.league ?? null);
   },
 
   async getStandings(code) {
-    return season(code)?.standings ?? [];
+    return ok(season(code)?.standings ?? []);
   },
 
   async getTeam(code, slug) {
-    const data = season(code);
-    if (!data) return null;
-    const row = data.standings.find((r) => r.team.slug === slug);
-    if (!row) return null;
-
-    const own = data.matches.filter((m) => m.home.slug === slug || m.away.slug === slug);
-    const played = own.filter((m) => m.homeGoals !== undefined);
-    const recent = played.slice(-5).reverse().map(stripInternal);
-    const upcoming = own
-      .filter((m) => m.homeGoals === undefined)
-      .slice(0, 3)
-      .map(stripInternal);
-
-    const home = emptySplit();
-    const away = emptySplit();
-    for (const m of played) {
-      const isHome = m.home.slug === slug;
-      const split = isHome ? home : away;
-      const gf = (isHome ? m.homeGoals : m.awayGoals)!;
-      const ga = (isHome ? m.awayGoals : m.homeGoals)!;
-      split.played++;
-      split.goalsFor += gf;
-      split.goalsAgainst += ga;
-      if (gf > ga) { split.won++; split.points += 3; }
-      else if (gf === ga) { split.drawn++; split.points += 1; }
-      else split.lost++;
-    }
-
-    return { league: data.league, row, recent, upcoming, home, away } satisfies TeamDetail;
+    return ok(sampleTeam(code, slug));
   },
 };
+
+/** Sample data never changes, so it is never degraded. */
+function ok<T>(value: T): Fetched<T> {
+  return { value, degraded: false };
+}
+
+function sampleTeam(code: LeagueCode, slug: string): TeamDetail | null {
+  const data = season(code);
+  if (!data) return null;
+  const row = data.standings.find((r) => r.team.slug === slug);
+  if (!row) return null;
+
+  const own = data.matches.filter((m) => m.home.slug === slug || m.away.slug === slug);
+  const played = own.filter((m) => m.homeGoals !== undefined);
+  const recent = played.slice(-5).reverse().map(stripInternal);
+  const upcoming = own
+    .filter((m) => m.homeGoals === undefined)
+    .slice(0, 3)
+    .map(stripInternal);
+
+  const home = emptySplit();
+  const away = emptySplit();
+  for (const m of played) {
+    const isHome = m.home.slug === slug;
+    const split = isHome ? home : away;
+    const gf = (isHome ? m.homeGoals : m.awayGoals)!;
+    const ga = (isHome ? m.awayGoals : m.homeGoals)!;
+    split.played++;
+    split.goalsFor += gf;
+    split.goalsAgainst += ga;
+    if (gf > ga) { split.won++; split.points += 3; }
+    else if (gf === ga) { split.drawn++; split.points += 1; }
+    else split.lost++;
+  }
+
+  return { league: data.league, row, recent, upcoming, home, away } satisfies TeamDetail;
+}

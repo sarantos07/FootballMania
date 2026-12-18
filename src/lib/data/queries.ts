@@ -3,31 +3,40 @@ import { data } from "./index";
 import type { LeagueCode } from "./types";
 
 /*
- * Cached data access for Server Components. With the mock provider this is
- * computed once at build time; with a real API the same functions cache the
- * responses and refresh them hourly.
+ * Cached data access for Server Components. Live data is kept for hours; a
+ * fallback (the live source failed) only for minutes, so a temporary API
+ * error such as a 429 doesn't pin sample or partial data in the cache.
  */
 
 export async function getLeagues() {
   "use cache";
-  cacheLife("hours");
-  return data.getLeagues();
+  const r = await data.getLeagues();
+  if (r.degraded) cacheLife("minutes");
+  else cacheLife("hours");
+  return r.value;
 }
 
 export async function getLeague(code: LeagueCode) {
   "use cache";
-  cacheLife("hours");
-  return data.getLeague(code);
+  const r = await data.getLeague(code);
+  if (r.degraded) cacheLife("minutes");
+  else cacheLife("hours");
+  return r.value;
 }
 
 export async function getStandings(code: LeagueCode) {
   "use cache";
-  cacheLife("hours");
-  return data.getStandings(code);
+  const r = await data.getStandings(code);
+  if (r.degraded) cacheLife("minutes");
+  else cacheLife("hours");
+  return r.value;
 }
 
+/** Throws when no data at all can be loaded (shown by error.tsx); null means the team doesn't exist. */
 export async function getTeam(code: LeagueCode, slug: string) {
   "use cache";
-  cacheLife("hours");
-  return data.getTeam(code, slug);
+  const r = await data.getTeam(code, slug);
+  if (r.degraded) cacheLife("minutes");
+  else cacheLife("hours");
+  return r.value;
 }

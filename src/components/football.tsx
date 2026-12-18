@@ -106,7 +106,7 @@ export function StandingsTable({ league, rows, lang }: { league: League; rows: S
               </td>
               <td className="col-pos">{r.position}</td>
               <td className="col-team">
-                <Link href={paths.team(lang, league.code, r.team.slug)} className="team-link">
+                <Link href={paths.team(lang, league.code, r.team.slug)} className="team-link" prefetch={false}>
                   <Crest team={r.team} />
                   <span className="team-link__name">{teamName(r.team, lang)}</span>
                 </Link>
@@ -177,7 +177,7 @@ export function MatchList({
               {isHome ? dict.team.homeShort : dict.team.awayShort}
             </span>
             <Crest team={opponent} />
-            <Link href={paths.team(lang, league.code, opponent.slug)} className="match-row__opp">
+            <Link href={paths.team(lang, league.code, opponent.slug)} className="match-row__opp" prefetch={false}>
               {teamName(opponent, lang)}
             </Link>
             <span className="match-row__score">{played ? `${gf} – ${ga}` : m.kickoff}</span>

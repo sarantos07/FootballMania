@@ -13,6 +13,7 @@ import { LEAGUES, type LeagueConfig } from "./leagues";
 import { initialsFor, mockProvider, slugify } from "./mock";
 import type {
   DataProvider,
+  Fetched,
   League,
   LeagueCode,
   Match,
@@ -235,23 +236,49 @@ async function realLeague(code: LeagueCode): Promise<League> {
   };
 }
 
-async function teamMatches(leagueId: number, season: number, teamId: number): Promise<ApiMatch[]> {
-  const [home, away] = await Promise.all([
-    get<Paginated<ApiMatch>>("/matches", { leagueId, season, homeTeamId: teamId, limit: 100 }, "4h"),
-    get<Paginated<ApiMatch>>("/matches", { leagueId, season, awayTeamId: teamId, limit: 100 }, "4h"),
-  ]);
-  return [...home.data, ...away.data]
+/**
+ * Every match of the league's season, shared by all of its team pages: one set
+ * of requests (100 matches each, the API maximum) per league instead of two
+ * per team.
+ */
+async function leagueMatches(leagueId: number, season: number): Promise<ApiMatch[]> {
+  const PAGE = 100;
+  const query = { leagueId, season, limit: PAGE };
+  const first = await get<Paginated<ApiMatch>>("/matches", { ...query, offset: 0 }, "4h");
+  const total = first.pagination?.totalCount ?? first.data.length;
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, Math.ceil(total / PAGE) - 1) }, (_, i) =>
+      get<Paginated<ApiMatch>>("/matches", { ...query, offset: (i + 1) * PAGE }, "4h"),
+    ),
+  );
+  return [first, ...rest]
+    .flatMap((page) => page.data)
     .filter((m) => !Number.isNaN(Date.parse(m.date))) // skip malformed entries instead of failing the page
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-async function realTeam(code: LeagueCode, slug: string): Promise<TeamDetail | null> {
+/**
+ * Team page from live data. Throws if the standings can't be loaded; if only
+ * the matches fail, returns the standings-based part and marks it degraded.
+ */
+async function realTeam(code: LeagueCode, slug: string): Promise<Fetched<TeamDetail | null>> {
   const config = configFor(code);
   const [{ rows, raw }, league, ids] = await Promise.all([realStandings(code), realLeague(code), resolveLeague(config)]);
   const index = rows.findIndex((r) => r.team.slug === slug);
-  if (index < 0) return null;
+  if (index < 0) return { value: null, degraded: false }; // the team really doesn't exist
   const row = rows[index];
-  const matches = await teamMatches(ids.id, ids.season, row.team.id!);
+  const base = { league, row, home: split(raw[index].home), away: split(raw[index].away) };
+
+  let matches: ApiMatch[];
+  try {
+    const teamId = row.team.id;
+    matches = (await leagueMatches(ids.id, ids.season)).filter(
+      (m) => m.homeTeam.id === teamId || m.awayTeam.id === teamId,
+    );
+  } catch (error) {
+    console.error(`[highlightly] matches ${code} failed, showing the team without them:`, message(error));
+    return { value: { ...base, recent: [], upcoming: [], matchesUnavailable: true }, degraded: true };
+  }
 
   const toMatch = (m: ApiMatch): Match => {
     const score = FINISHED.test(m.state?.description ?? "") ? parseScore(m.state?.score?.current) : null;
@@ -274,23 +301,27 @@ async function realTeam(code: LeagueCode, slug: string): Promise<TeamDetail | nu
   });
 
   return {
-    league,
-    row: { ...row, form },
-    recent: finished.slice(-5).reverse(),
-    upcoming,
-    home: split(raw[index].home),
-    away: split(raw[index].away),
+    value: { ...base, row: { ...row, form }, recent: finished.slice(-5).reverse(), upcoming },
+    degraded: false,
   };
 }
 
 // ---------- provider with per-league fallback to the sample data
 
-async function withFallback<T>(label: string, real: () => Promise<T>, fallback: () => Promise<T>): Promise<T> {
+function message(error: unknown): unknown {
+  return error instanceof Error ? error.message : error;
+}
+
+async function withFallback<T>(
+  label: string,
+  real: () => Promise<T>,
+  fallback: () => Promise<Fetched<T>>,
+): Promise<Fetched<T>> {
   try {
-    return await real();
+    return { value: await real(), degraded: false };
   } catch (error) {
-    console.error(`[highlightly] ${label} failed, using sample data:`, error instanceof Error ? error.message : error);
-    return fallback();
+    console.error(`[highlightly] ${label} failed, using sample data:`, message(error));
+    return { value: (await fallback()).value, degraded: true };
   }
 }
 
@@ -299,11 +330,15 @@ export const highlightlyProvider: DataProvider = {
   source: "highlightly",
 
   async getLeagues() {
-    return Promise.all(LEAGUES.map((l) => highlightlyProvider.getLeague(l.code) as Promise<League>));
+    const all = await Promise.all(LEAGUES.map((l) => highlightlyProvider.getLeague(l.code)));
+    return {
+      value: all.map((r) => r.value).filter((l): l is League => l !== null),
+      degraded: all.some((r) => r.degraded),
+    };
   },
 
   async getLeague(code) {
-    return withFallback(`league ${code}`, () => realLeague(code), () => mockProvider.getLeague(code));
+    return withFallback<League | null>(`league ${code}`, () => realLeague(code), () => mockProvider.getLeague(code));
   },
 
   async getStandings(code) {
@@ -315,6 +350,15 @@ export const highlightlyProvider: DataProvider = {
   },
 
   async getTeam(code, slug) {
-    return withFallback(`team ${code}/${slug}`, () => realTeam(code, slug), () => mockProvider.getTeam(code, slug));
+    try {
+      return await realTeam(code, slug);
+    } catch (error) {
+      console.error(`[highlightly] team ${code}/${slug} failed, trying sample data:`, message(error));
+      const sample = (await mockProvider.getTeam(code, slug)).value;
+      // Live team names rarely exist in the sample data. Not finding the team
+      // there doesn't mean it doesn't exist, so show the error page, not a 404.
+      if (!sample) throw error;
+      return { value: sample, degraded: true };
+    }
   },
 };

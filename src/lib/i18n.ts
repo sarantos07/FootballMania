@@ -52,6 +52,7 @@ const el = {
   footerLive: "Δεδομένα: Highlightly · footballmania © 2026",
   sampleNotice: "Τα ζωντανά δεδομένα δεν είναι διαθέσιμα αυτή τη στιγμή · εμφανίζονται ενδεικτικά δεδομένα.",
   notFound: { title: "Η σελίδα δεν βρέθηκε", back: "Πίσω στην επισκόπηση" },
+  matchesUnavailable: "Οι αγώνες της ομάδας δεν είναι διαθέσιμοι αυτή τη στιγμή. Η βαθμολογία είναι κανονικά ενημερωμένη.",
 };
 
 export type Dictionary = typeof el;
@@ -105,6 +106,7 @@ const en: Dictionary = {
   footerLive: "Data: Highlightly · footballmania © 2026",
   sampleNotice: "Live data is unavailable right now · showing sample data.",
   notFound: { title: "Page not found", back: "Back to overview" },
+  matchesUnavailable: "The team's matches are unavailable right now. The standings are up to date.",
 };
 
 const dictionaries: Record<Lang, Dictionary> = { el, en };

@@ -46,8 +46,15 @@ Two data sources implement `DataProvider` (`src/lib/data/types.ts`):
 The free Highlightly plan allows 100 requests a day, so every response is cached
 for 4 hours (standings and team matches). League ids are pinned in `leagues.ts` and
 the season is derived from the date (2026 = 2026/27, starting in July), so no lookup
-requests are needed. Only one team page is prerendered at build time; the rest are
-fetched on first visit (2 requests each). A full build makes about 12 requests.
+requests are needed. Only one team page is prerendered at build time; the rest
+render on first visit. Team pages share one fetch of the league's matches (2–4
+requests per league, 100 matches each), and team links are not prefetched. A full
+build makes about 12 requests.
+
+When the API fails (for example `429 Too Many Requests` once the daily limit is
+used up), the app falls back per league to sample data, or shows a team without
+its matches, and caches that fallback for minutes only. A team that can't be loaded
+at all gets a "data temporarily unavailable" page (`error.tsx`), not a 404.
 
 The standings endpoint has no recent form, so the table hides the Form column with
 live data; team pages compute form from the team's matches.
