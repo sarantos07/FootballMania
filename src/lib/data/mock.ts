@@ -4,7 +4,7 @@
  * The output is deterministic, so the same numbers appear on every page and
  * every reload. It is sample data, not real results.
  */
-import { LEAGUES, type LeagueConfig } from "./leagues";
+import { LEAGUES, zoneFor, type LeagueConfig } from "./leagues";
 import type {
   DataProvider,
   Fetched,
@@ -16,7 +16,6 @@ import type {
   StandingRow,
   Team,
   TeamDetail,
-  Zone,
 } from "./types";
 
 const SEASON = "2026/27";
@@ -110,6 +109,24 @@ function schedule(teamCount: number, random: () => number): Fixture[] {
   return [...firstHalf, ...secondHalf];
 }
 
+/** UEFA league phase: 8 matchdays, a fresh pairing of all teams each matchday. */
+const LEAGUE_PHASE_MATCHDAYS = 8;
+function leaguePhaseSchedule(teamCount: number, random: () => number): Fixture[] {
+  const fixtures: Fixture[] = [];
+  for (let md = 1; md <= LEAGUE_PHASE_MATCHDAYS; md++) {
+    const order = Array.from({ length: teamCount }, (_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    for (let i = 0; i < teamCount; i += 2) {
+      const swap = random() < 0.5;
+      fixtures.push({ matchday: md, home: order[swap ? i + 1 : i], away: order[swap ? i : i + 1] });
+    }
+  }
+  return fixtures;
+}
+
 interface SeasonData {
   league: League;
   config: LeagueConfig;
@@ -118,7 +135,20 @@ interface SeasonData {
   standings: StandingRow[];
 }
 
+/** Wednesday of the latest league-phase matchday played (Tuesday/Thursday around it). */
+const LAST_CUP_MATCHDAY = Date.UTC(2026, 11, 9);
+/** Matchdays 7 and 8 of the league phase, in January. */
+const CUP_JANUARY = [Date.UTC(2027, 0, 20), Date.UTC(2027, 0, 27)];
+
 function matchDate(config: LeagueConfig, matchday: number, indexInRound: number): string {
+  if (config.kind === "cup") {
+    const wednesday =
+      matchday <= config.played
+        ? LAST_CUP_MATCHDAY - (config.played - matchday) * 21 * DAY
+        : CUP_JANUARY[Math.min(matchday - config.played - 1, CUP_JANUARY.length - 1)];
+    const offset = config.code === "UCL" ? (indexInRound % 2 === 0 ? -DAY : 0) : DAY; // CL Tue/Wed, others Thu
+    return isoDate(wednesday + offset);
+  }
   const sunday = LAST_MATCHDAY + (matchday - config.played) * 7 * DAY;
   return isoDate(indexInRound % 2 === 0 ? sunday - DAY : sunday);
 }
@@ -136,7 +166,8 @@ function buildSeason(config: LeagueConfig): SeasonData {
   const strength = teams.map((_, i) => 1 - (i / n) * 0.8 + (random() - 0.5) * 0.06);
 
   const roundCounter = new Map<number, number>();
-  const matches: SeasonData["matches"] = schedule(n, random).map((f) => {
+  const fixtures = config.kind === "cup" ? leaguePhaseSchedule(n, random) : schedule(n, random);
+  const matches: SeasonData["matches"] = fixtures.map((f) => {
     const idx = roundCounter.get(f.matchday) ?? 0;
     roundCounter.set(f.matchday, idx + 1);
     const base = {
@@ -193,13 +224,9 @@ function buildSeason(config: LeagueConfig): SeasonData {
         a.team.name.localeCompare(b.team.name),
     );
 
-  const { cl, el, rel } = config.zones;
   const standings: StandingRow[] = sorted.map((r, i) => {
     const position = i + 1;
-    let zone: Zone = null;
-    if (position <= cl) zone = "CL";
-    else if (position <= cl + el) zone = "EL";
-    else if (position > n - rel) zone = "REL";
+    const zone = zoneFor(config, position, n);
     return {
       position,
       team: r.team,
@@ -218,6 +245,7 @@ function buildSeason(config: LeagueConfig): SeasonData {
 
   const league: League = {
     code: config.code,
+    kind: config.kind,
     uefaRank: config.uefaRank,
     name: config.name,
     country: config.country,
@@ -269,6 +297,11 @@ export const mockProvider: DataProvider = {
 
   async getTeam(code, slug) {
     return ok(sampleTeam(code, slug));
+  },
+
+  // The sample season stops in December, before the knockout phase starts.
+  async getKnockout() {
+    return ok([]);
   },
 };
 

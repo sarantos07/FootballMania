@@ -40,3 +40,12 @@ export async function getTeam(code: LeagueCode, slug: string) {
   else cacheLife("hours");
   return r.value;
 }
+
+/** Knockout rounds of a UEFA competition (empty for leagues and before February). */
+export async function getKnockout(code: LeagueCode) {
+  "use cache";
+  const r = await data.getKnockout(code);
+  if (r.degraded) cacheLife("minutes");
+  else cacheLife("hours");
+  return r.value;
+}

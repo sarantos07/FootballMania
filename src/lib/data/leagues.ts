@@ -1,17 +1,20 @@
-import type { LeagueCode } from "./types";
+import type { CompetitionKind, LeagueCode, Zone } from "./types";
 
 export interface LeagueConfig {
   code: LeagueCode;
-  uefaRank: number;
+  kind: CompetitionKind;
+  /** UEFA association ranking; null for UEFA competitions. */
+  uefaRank: number | null;
   name: string;
   country: { el: string; en: string };
   /** Matchdays already played in the sample season. */
   played: number;
   /**
-   * Places that lead to each zone. Approximate: real qualification rules
-   * change every season (coefficients, cup winners, play-off formats).
+   * Leagues: places that lead to each zone. Approximate: real qualification
+   * rules change every season (coefficients, cup winners, play-off formats).
+   * UEFA competitions use the fixed league-phase rules in zoneFor() instead.
    */
-  zones: { cl: number; el: number; rel: number };
+  zones?: { cl: number; el: number; rel: number };
   /** How the league is found in the real API: country and accepted league names. */
   api: {
     country: string;
@@ -24,10 +27,31 @@ export interface LeagueConfig {
   teams: Array<[string, string?, string?]>;
 }
 
-/** Top 10 of the UEFA association ranking (as of 10 Dec 2026). */
+/** Greek display names of Greek clubs, keyed by the API's team name. */
+const GREEK_CLUBS: Record<string, string> = {
+  Panathinaikos: "Παναθηναϊκός",
+  "AEK Athens FC": "ΑΕΚ",
+  "Olympiakos Piraeus": "Ολυμπιακός",
+  PAOK: "ΠΑΟΚ",
+  "Aris Thessaloniki": "Άρης",
+  "OFI Crete": "ΟΦΗ",
+  Kifisia: "Κηφισιά",
+  Kalamata: "Καλαμάτα",
+  Panetolikos: "Παναιτωλικός",
+  "Iraklis 1908": "Ηρακλής",
+  "Asteras Tripolis": "Αστέρας Τρίπολης",
+  Levadiakos: "Λεβαδειακός",
+  Atromitos: "Ατρόμητος",
+  "Volos NFC": "Βόλος",
+  AEL: "ΑΕΛ",
+  Panserraikos: "Πανσερραϊκός",
+};
+
+/** Top 10 of the UEFA association ranking (as of 10 Dec 2026), then the 3 UEFA club competitions. */
 export const LEAGUES: LeagueConfig[] = [
   {
     code: "ENG",
+    kind: "league",
     uefaRank: 1,
     name: "Premier League",
     country: { el: "Αγγλία", en: "England" },
@@ -44,6 +68,7 @@ export const LEAGUES: LeagueConfig[] = [
   },
   {
     code: "ITA",
+    kind: "league",
     uefaRank: 2,
     name: "Serie A",
     country: { el: "Ιταλία", en: "Italy" },
@@ -59,6 +84,7 @@ export const LEAGUES: LeagueConfig[] = [
   },
   {
     code: "ESP",
+    kind: "league",
     uefaRank: 3,
     name: "La Liga",
     country: { el: "Ισπανία", en: "Spain" },
@@ -75,6 +101,7 @@ export const LEAGUES: LeagueConfig[] = [
   },
   {
     code: "GER",
+    kind: "league",
     uefaRank: 4,
     name: "Bundesliga",
     country: { el: "Γερμανία", en: "Germany" },
@@ -91,6 +118,7 @@ export const LEAGUES: LeagueConfig[] = [
   },
   {
     code: "FRA",
+    kind: "league",
     uefaRank: 5,
     name: "Ligue 1",
     country: { el: "Γαλλία", en: "France" },
@@ -106,6 +134,7 @@ export const LEAGUES: LeagueConfig[] = [
   },
   {
     code: "POR",
+    kind: "league",
     uefaRank: 6,
     name: "Primeira Liga",
     country: { el: "Πορτογαλία", en: "Portugal" },
@@ -121,6 +150,7 @@ export const LEAGUES: LeagueConfig[] = [
   },
   {
     code: "BEL",
+    kind: "league",
     uefaRank: 7,
     name: "Pro League",
     country: { el: "Βέλγιο", en: "Belgium" },
@@ -136,6 +166,7 @@ export const LEAGUES: LeagueConfig[] = [
   },
   {
     code: "NED",
+    kind: "league",
     uefaRank: 8,
     name: "Eredivisie",
     country: { el: "Ολλανδία", en: "Netherlands" },
@@ -152,6 +183,7 @@ export const LEAGUES: LeagueConfig[] = [
   },
   {
     code: "TUR",
+    kind: "league",
     uefaRank: 9,
     name: "Süper Lig",
     country: { el: "Τουρκία", en: "Türkiye" },
@@ -168,6 +200,7 @@ export const LEAGUES: LeagueConfig[] = [
   },
   {
     code: "GRE",
+    kind: "league",
     uefaRank: 10,
     name: "Super League",
     country: { el: "Ελλάδα", en: "Greece" },
@@ -176,24 +209,7 @@ export const LEAGUES: LeagueConfig[] = [
     api: {
       country: "Greece", id: 168431,
       names: ["Super League 1", "Super League"],
-      nameEl: {
-        Panathinaikos: "Παναθηναϊκός",
-        "AEK Athens FC": "ΑΕΚ",
-        "Olympiakos Piraeus": "Ολυμπιακός",
-        PAOK: "ΠΑΟΚ",
-        "Aris Thessaloniki": "Άρης",
-        "OFI Crete": "ΟΦΗ",
-        Kifisia: "Κηφισιά",
-        Kalamata: "Καλαμάτα",
-        Panetolikos: "Παναιτωλικός",
-        "Iraklis 1908": "Ηρακλής",
-        "Asteras Tripolis": "Αστέρας Τρίπολης",
-        Levadiakos: "Λεβαδειακός",
-        Atromitos: "Ατρόμητος",
-        "Volos NFC": "Βόλος",
-        AEL: "ΑΕΛ",
-        Panserraikos: "Πανσερραϊκός",
-      },
+      nameEl: GREEK_CLUBS,
     },
     teams: [
       ["Olympiacos", "Ολυμπιακός"], ["AEK", "ΑΕΚ"], ["PAOK", "ΠΑΟΚ"],
@@ -204,10 +220,82 @@ export const LEAGUES: LeagueConfig[] = [
       ["Panserraikos", "Πανσερραϊκός", "PSE"],
     ],
   },
+  {
+    code: "UCL",
+    kind: "cup",
+    uefaRank: null,
+    name: "Champions League",
+    country: { el: "Ευρώπη", en: "Europe" },
+    played: 6,
+    api: { country: "World", id: 2486, names: ["UEFA Champions League"], nameEl: GREEK_CLUBS },
+    teams: [
+      ["Real Madrid"], ["Barcelona"], ["Paris Saint Germain", undefined, "PSG"], ["Bayern Munich"], ["Arsenal"],
+      ["Liverpool"], ["Manchester City"], ["Inter"], ["Atlético Madrid"], ["Bayer Leverkusen"],
+      ["Borussia Dortmund", undefined, "BVB"], ["Chelsea"], ["Napoli"], ["Juventus"], ["AC Milan", undefined, "MIL"],
+      ["Benfica"], ["Sporting CP", undefined, "SCP"], ["Porto"], ["PSV Eindhoven", undefined, "PSV"], ["Feyenoord"],
+      ["Ajax"], ["Marseille"], ["Monaco"], ["Galatasaray"], ["Fenerbahce"],
+      ["Club Brugge KV", undefined, "CB"], ["Union Saint-Gilloise", undefined, "USG"],
+      ["Olympiakos Piraeus", "Ολυμπιακός", "OLY"], ["Celtic"], ["Shakhtar Donetsk"],
+      ["Red Bull Salzburg", undefined, "RBS"], ["Slavia Praha"], ["Dinamo Zagreb"], ["Young Boys"],
+      ["FK Crvena zvezda", undefined, "CZV"], ["FC Copenhagen", undefined, "FCK"],
+    ],
+  },
+  {
+    code: "UEL",
+    kind: "cup",
+    uefaRank: null,
+    name: "Europa League",
+    country: { el: "Ευρώπη", en: "Europe" },
+    played: 6,
+    api: { country: "World", id: 3337, names: ["UEFA Europa League"], nameEl: GREEK_CLUBS },
+    teams: [
+      ["Tottenham"], ["Aston Villa"], ["Roma"], ["Lazio"], ["Real Sociedad"], ["Villarreal"],
+      ["Eintracht Frankfurt"], ["VfB Stuttgart", undefined, "VFB"], ["Lyon"], ["Lille"], ["Nice"], ["Braga"],
+      ["AZ Alkmaar", undefined, "AZ"], ["FC Twente", undefined, "TWE"], ["Besiktas"], ["Trabzonspor"],
+      ["Anderlecht"], ["Genk"], ["PAOK", "ΠΑΟΚ"], ["Panathinaikos", "Παναθηναϊκός", "PAO"], ["Rangers"],
+      ["Ferencvarosi TC", undefined, "FTC"], ["Viktoria Plzen"], ["Midtjylland"], ["Malmö FF", undefined, "MFF"],
+      ["Bodø/Glimt", undefined, "BG"], ["Maccabi Tel Aviv"], ["Ludogorets"], ["FCSB"], ["Sturm Graz"],
+      ["Basel"], ["Celta Vigo"], ["SC Freiburg", undefined, "SCF"], ["Nottingham Forest"], ["Bologna"],
+      ["Utrecht"],
+    ],
+  },
+  {
+    code: "UECL",
+    kind: "cup",
+    uefaRank: null,
+    name: "Conference League",
+    country: { el: "Ευρώπη", en: "Europe" },
+    played: 6,
+    api: { country: "World", id: 722432, names: ["UEFA Europa Conference League"], nameEl: GREEK_CLUBS },
+    teams: [
+      ["Fiorentina"], ["Crystal Palace"], ["Rayo Vallecano"], ["Mainz 05", undefined, "M05"], ["Strasbourg"],
+      ["Vitória Guimarães", undefined, "VSC"], ["Heerenveen"], ["Göztepe"], ["Gent"], ["AEK Athens FC", "ΑΕΚ", "AEK"],
+      ["Aris Thessaloniki", "Άρης", "ARI"], ["Legia Warszawa"], ["Lech Poznan"], ["Rapid Wien"], ["Shamrock Rovers"],
+      ["Hearts"], ["Omonia Nicosia"], ["APOEL"], ["Slovan Bratislava"], ["Celje"], ["Hamrun Spartans"],
+      ["Sparta Praha"], ["Djurgården"], ["Molde"], ["Brøndby"], ["Lugano"], ["Zrinjski Mostar"],
+      ["Hajduk Split"], ["Rijeka"], ["Partizan"], ["Jagiellonia"], ["Shkëndija Tetovo", undefined, "SHK"],
+      ["KuPS"], ["Drita"], ["Lincoln Red Imps"], ["Noah"],
+    ],
+  },
 ];
 
 export const LEAGUE_CODES = LEAGUES.map((l) => l.code);
 
 export function isLeagueCode(value: string): value is LeagueCode {
   return (LEAGUE_CODES as string[]).includes(value);
+}
+
+/** The table zone for a position: league rules from the config, fixed rules for UEFA competitions. */
+export function zoneFor(config: LeagueConfig, position: number, total: number): Zone {
+  if (config.kind === "cup") {
+    // 2024+ league phase: 1–8 to the round of 16, 9–24 to the knockout play-offs.
+    if (position <= 8) return "R16";
+    if (position <= 24) return "PO";
+    return "OUT";
+  }
+  const { cl, el, rel } = config.zones!;
+  if (position <= cl) return "CL";
+  if (position <= cl + el) return "EL";
+  if (position > total - rel) return "REL";
+  return null;
 }

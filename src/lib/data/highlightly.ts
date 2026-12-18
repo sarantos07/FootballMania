@@ -9,7 +9,8 @@
  * Any failure for a league falls back to the sample data for that league.
  */
 import { cacheLife } from "next/cache";
-import { LEAGUES, type LeagueConfig } from "./leagues";
+import { buildKnockout, knockoutRoundOf, type KnockoutMatch } from "./knockout";
+import { LEAGUES, zoneFor, type LeagueConfig } from "./leagues";
 import { initialsFor, mockProvider, slugify } from "./mock";
 import type {
   DataProvider,
@@ -22,7 +23,6 @@ import type {
   StandingRow,
   Team,
   TeamDetail,
-  Zone,
 } from "./types";
 
 // Overridable for local testing against a stub server.
@@ -69,10 +69,11 @@ interface ApiStandings {
 
 interface ApiMatch {
   id: number;
+  round?: string;
   date: string;
   homeTeam: ApiTeam;
   awayTeam: ApiTeam;
-  state?: { description?: string; score?: { current?: string } };
+  state?: { description?: string; score?: { current?: string; penalties?: string | null } };
 }
 
 interface Paginated<T> {
@@ -156,14 +157,6 @@ function toTeam(team: ApiTeam, config: LeagueConfig): Team {
   };
 }
 
-function zoneFor(position: number, total: number, config: LeagueConfig): Zone {
-  const { cl, el, rel } = config.zones;
-  if (position <= cl) return "CL";
-  if (position <= cl + el) return "EL";
-  if (position > total - rel) return "REL";
-  return null;
-}
-
 function parseScore(score?: string): [number, number] | null {
   const m = score?.match(/(\d+)\s*-\s*(\d+)/);
   return m ? [Number(m[1]), Number(m[2])] : null;
@@ -216,7 +209,7 @@ async function realStandings(code: LeagueCode): Promise<{ rows: StandingRow[]; r
       goalDifference: t.scoredGoals - t.receivedGoals,
       points: r.points,
       form: [] as Result[], // not in the standings response; filled on team pages
-      zone: zoneFor(r.position, raw.length, config),
+      zone: zoneFor(config, r.position, raw.length),
     };
   });
   return { rows, raw, season };
@@ -227,12 +220,28 @@ async function realLeague(code: LeagueCode): Promise<League> {
   const { rows, season } = await realStandings(code);
   return {
     code,
+    kind: config.kind,
     uefaRank: config.uefaRank,
     name: config.name,
     country: config.country,
     season: `${season}/${String((season + 1) % 100).padStart(2, "0")}`,
     matchday: Math.max(...rows.map((r) => r.played)),
     updatedAt: new Date().toISOString().slice(0, 10),
+  };
+}
+
+function isFinished(m: ApiMatch): boolean {
+  return FINISHED.test(m.state?.description ?? "");
+}
+
+function apiMatch(m: ApiMatch, config: LeagueConfig): Match {
+  const score = isFinished(m) ? parseScore(m.state?.score?.current) : null;
+  return {
+    ...localDateTime(m.date),
+    home: toTeam(m.homeTeam, config),
+    away: toTeam(m.awayTeam, config),
+    homeGoals: score?.[0],
+    awayGoals: score?.[1],
   };
 }
 
@@ -280,16 +289,7 @@ async function realTeam(code: LeagueCode, slug: string): Promise<Fetched<TeamDet
     return { value: { ...base, recent: [], upcoming: [], matchesUnavailable: true }, degraded: true };
   }
 
-  const toMatch = (m: ApiMatch): Match => {
-    const score = FINISHED.test(m.state?.description ?? "") ? parseScore(m.state?.score?.current) : null;
-    return {
-      ...localDateTime(m.date),
-      home: toTeam(m.homeTeam, config),
-      away: toTeam(m.awayTeam, config),
-      homeGoals: score?.[0],
-      awayGoals: score?.[1],
-    };
-  };
+  const toMatch = (m: ApiMatch) => apiMatch(m, config);
   const finished = matches.filter((m) => FINISHED.test(m.state?.description ?? "")).map(toMatch);
   const upcoming = matches.filter((m) => UPCOMING.test(m.state?.description ?? "")).slice(0, 3).map(toMatch);
 
@@ -359,6 +359,27 @@ export const highlightlyProvider: DataProvider = {
       // there doesn't mean it doesn't exist, so show the error page, not a 404.
       if (!sample) throw error;
       return { value: sample, degraded: true };
+    }
+  },
+
+  async getKnockout(code) {
+    const config = configFor(code);
+    if (config.kind !== "cup") return { value: [], degraded: false };
+    try {
+      const { id, season } = await resolveLeague(config);
+      // The knockout phase starts in February: before then there is nothing to fetch.
+      if (Date.now() < Date.UTC(season + 1, 1, 1)) return { value: [], degraded: false };
+      const matches: KnockoutMatch[] = [];
+      for (const m of await leagueMatches(id, season)) {
+        const round = knockoutRoundOf(m.round);
+        if (!round) continue;
+        const pens = parseScore(m.state?.score?.penalties ?? undefined);
+        matches.push({ ...apiMatch(m, config), round, finished: isFinished(m), penalties: pens ?? undefined });
+      }
+      return { value: buildKnockout(matches), degraded: false };
+    } catch (error) {
+      console.error(`[highlightly] knockout ${code} failed:`, message(error));
+      return { value: [], degraded: true };
     }
   },
 };

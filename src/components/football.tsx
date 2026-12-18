@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { League, Match, Result, StandingRow, Team } from "@/lib/data/types";
+import type { CompetitionKind, KnockoutRound, League, Match, Result, StandingRow, Team, Tie } from "@/lib/data/types";
 import { formatDate, signed, t, teamName, type Lang } from "@/lib/i18n";
 import { CrestImage } from "./CrestImage";
 import { paths } from "@/lib/paths";
@@ -38,7 +38,9 @@ export function LeagueCard({ league, top, lang }: { league: League; top: Standin
           <h2 className="heading-m">{league.name}</h2>
           <span className="body-s muted">{league.country[lang]}</span>
         </div>
-        <span className="label-s muted">#{league.uefaRank}</span>
+        <span className="label-s muted" title={league.uefaRank ? undefined : dict.europe}>
+          {league.uefaRank ? `#${league.uefaRank}` : "UEFA"}
+        </span>
       </div>
       <ol className="mini-rows">
         {top.map((row) => (
@@ -133,11 +135,12 @@ export function StandingsTable({ league, rows, lang }: { league: League; rows: S
   );
 }
 
-export function ZoneLegend({ lang }: { lang: Lang }) {
+export function ZoneLegend({ lang, kind }: { lang: Lang; kind: CompetitionKind }) {
   const z = t(lang).zones;
+  const keys = kind === "cup" ? (["R16", "PO", "OUT"] as const) : (["CL", "EL", "REL"] as const);
   return (
     <div className="legend body-s muted">
-      {(["CL", "EL", "REL"] as const).map((k) => (
+      {keys.map((k) => (
         <span key={k} className="legend__item">
           <span className={`legend__swatch zone-bar--${k}`} />
           {z[k]}
@@ -186,5 +189,65 @@ export function MatchList({
         );
       })}
     </ul>
+  );
+}
+
+/** One side of a tie: crest, name, aggregate. The winner is emphasised. */
+function TieSide({ team, goals, won, lost, lang }: { team: Team; goals?: number; won: boolean; lost: boolean; lang: Lang }) {
+  return (
+    <div className={`tie__side${won ? " tie__side--won" : ""}${lost ? " tie__side--lost" : ""}`}>
+      <Crest team={team} />
+      <span className="tie__name">{teamName(team, lang)}</span>
+      <span className="tie__agg">{goals ?? ""}</span>
+    </div>
+  );
+}
+
+function TieCard({ tie, lang }: { tie: Tie; lang: Lang }) {
+  const k = t(lang).knockout;
+  const next = tie.legs.find((m) => m.homeGoals === undefined);
+  return (
+    <li className="tie">
+      <TieSide team={tie.a} goals={tie.aggA} won={tie.winner === "a"} lost={tie.winner === "b"} lang={lang} />
+      <TieSide team={tie.b} goals={tie.aggB} won={tie.winner === "b"} lost={tie.winner === "a"} lang={lang} />
+      <div className="tie__meta body-s muted">
+        {tie.legs
+          .filter((m) => m.homeGoals !== undefined)
+          .map((m) => `${m.homeGoals}–${m.awayGoals}`)
+          .join(" · ")}
+        {tie.penalties && ` (${k.pens} ${tie.penalties[0]}–${tie.penalties[1]})`}
+        {next && `${tie.legs.some((m) => m.homeGoals !== undefined) ? " · " : ""}${formatDate(next.date, lang)} ${next.kickoff}`}
+      </div>
+    </li>
+  );
+}
+
+/** Knockout bracket of a UEFA competition: one column per round. */
+export function KnockoutBracket({ rounds, lang }: { rounds: KnockoutRound[]; lang: Lang }) {
+  const k = t(lang).knockout;
+  return (
+    <section className="card panel" aria-labelledby="knockout-title">
+      <h2 id="knockout-title" className="heading-s">
+        {k.title}
+      </h2>
+      {rounds.length === 0 ? (
+        <p className="body-s muted" style={{ margin: 0 }}>
+          {k.empty}
+        </p>
+      ) : (
+        <div className="bracket">
+          {rounds.map((round) => (
+            <div key={round.key} className="bracket__round">
+              <h3 className="label-s muted">{k.rounds[round.key]}</h3>
+              <ol className="bracket__ties">
+                {round.ties.map((tie) => (
+                  <TieCard key={`${tie.a.slug}-${tie.b.slug}`} tie={tie} lang={lang} />
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

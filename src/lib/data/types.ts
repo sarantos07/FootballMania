@@ -8,9 +8,20 @@ export type LeagueCode =
   | "BEL"
   | "NED"
   | "TUR"
-  | "GRE";
+  | "GRE"
+  // UEFA club competitions
+  | "UCL"
+  | "UEL"
+  | "UECL";
 
-export type Zone = "CL" | "EL" | "REL" | null;
+/**
+ * Table zones. Leagues: European places and relegation. UEFA competitions'
+ * league phase: straight to the round of 16, knockout play-offs, eliminated.
+ */
+export type Zone = "CL" | "EL" | "REL" | "R16" | "PO" | "OUT" | null;
+
+/** A domestic league, or a UEFA club competition (league phase + knockout). */
+export type CompetitionKind = "league" | "cup";
 export type Result = "W" | "D" | "L";
 
 export interface Team {
@@ -27,8 +38,9 @@ export interface Team {
 
 export interface League {
   code: LeagueCode;
-  /** Position in the UEFA association (country) ranking. */
-  uefaRank: number;
+  kind: CompetitionKind;
+  /** Position in the UEFA association (country) ranking; null for UEFA competitions. */
+  uefaRank: number | null;
   name: string;
   country: { el: string; en: string };
   season: string;
@@ -90,6 +102,27 @@ export interface TeamDetail {
  * generated sample data; a real API provider can replace it later without
  * touching the UI.
  */
+export type KnockoutRoundKey = "R32" | "R16" | "QF" | "SF" | "F";
+
+/** One knockout pairing over one or two legs. `a` hosted the first leg. */
+export interface Tie {
+  a: Team;
+  b: Team;
+  legs: Match[]; // in date order
+  /** Aggregate over the finished legs; absent before the first leg is played. */
+  aggA?: number;
+  aggB?: number;
+  /** Set once every leg is played. */
+  winner?: "a" | "b";
+  /** Decided on penalties (score of the shoot-out, a first). */
+  penalties?: [number, number];
+}
+
+export interface KnockoutRound {
+  key: KnockoutRoundKey;
+  ties: Tie[];
+}
+
 /**
  * A provider result. `degraded` means the live source failed and this is a
  * fallback (sample data or partial data): callers should cache it only briefly
@@ -106,6 +139,8 @@ export interface DataProvider {
   getStandings(code: LeagueCode): Promise<Fetched<StandingRow[]>>;
   /** Resolves to null only when the team does not exist; throws when no data can be loaded. */
   getTeam(code: LeagueCode, slug: string): Promise<Fetched<TeamDetail | null>>;
+  /** Knockout rounds of a UEFA competition, earliest first; empty for leagues or before the draw. */
+  getKnockout(code: LeagueCode): Promise<Fetched<KnockoutRound[]>>;
   /**
    * Whether every team page may be prerendered at build time. False for
    * metered APIs: team pages are then rendered (and cached) on first visit.

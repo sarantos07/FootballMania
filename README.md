@@ -1,7 +1,8 @@
 # footballmania
 
 Minimal, bilingual (ΕΛ / EN) standings for the top 10 leagues of the UEFA
-association ranking. Built with Next.js (App Router, Cache Components) from the
+association ranking, plus the Champions League, Europa League and Conference
+League (league-phase table and knockout bracket). Built with Next.js (App Router, Cache Components) from the
 Figma design "footballmania — MVP".
 
 ## Run
@@ -30,7 +31,8 @@ npm start
 - `src/lib/data/types.ts`: `DataProvider` interface that every data source implements
 - `src/lib/data/highlightly.ts`: Highlightly API provider, with fallback to sample data
 - `src/lib/data/mock.ts`: deterministic sample season (fixtures → results → standings)
-- `src/lib/data/leagues.ts`: the 10 leagues, team lists and approximate zone rules
+- `src/lib/data/leagues.ts`: the 10 leagues and 3 UEFA competitions, team lists and zone rules
+- `src/lib/data/knockout.ts`: builds the knockout bracket (ties, aggregates, penalties) from matches
 - `src/lib/data/queries.ts`: cached (`"use cache"`) data access used by pages
 - `src/components/`: header, language toggle, cards, table, match list
 
@@ -55,6 +57,11 @@ When the API fails (for example `429 Too Many Requests` once the daily limit is
 used up), the app falls back per league to sample data, or shows a team without
 its matches, and caches that fallback for minutes only. A team that can't be loaded
 at all gets a "data temporarily unavailable" page (`error.tsx`), not a 404.
+
+UEFA competitions use the same endpoints. Their league-phase zones are fixed
+(1–8 round of 16, 9–24 knockout play-offs, 25–36 out). The knockout bracket comes
+from the competition's matches (rounds "Round of 32" … "Final"); before February,
+when no knockout match exists yet, it makes no request and shows an empty state.
 
 The standings endpoint has no recent form, so the table hides the Form column with
 live data; team pages compute form from the team's matches.

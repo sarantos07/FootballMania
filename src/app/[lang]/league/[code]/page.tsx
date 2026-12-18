@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LeagueChips, StandingsTable, ZoneLegend } from "@/components/football";
+import { KnockoutBracket, LeagueChips, StandingsTable, ZoneLegend } from "@/components/football";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { LEAGUE_CODES, data, isLeagueCode } from "@/lib/data";
-import { getLeague, getLeagues, getStandings } from "@/lib/data/queries";
+import { getKnockout, getLeague, getLeagues, getStandings } from "@/lib/data/queries";
 import { isLang, t } from "@/lib/i18n";
 import { paths } from "@/lib/paths";
 
@@ -24,7 +24,12 @@ export default async function LeaguePage({ params }: PageProps<"/[lang]/league/[
   const { lang, code } = await params;
   const upper = code.toUpperCase();
   if (!isLang(lang) || !isLeagueCode(upper)) notFound();
-  const [league, leagues, rows] = await Promise.all([getLeague(upper), getLeagues(), getStandings(upper)]);
+  const [league, leagues, rows, knockout] = await Promise.all([
+    getLeague(upper),
+    getLeagues(),
+    getStandings(upper),
+    getKnockout(upper),
+  ]);
   if (!league) notFound();
   const dict = t(lang);
 
@@ -51,11 +56,12 @@ export default async function LeaguePage({ params }: PageProps<"/[lang]/league/[
         )}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <StandingsTable league={league} rows={rows} lang={lang} />
-          <ZoneLegend lang={lang} />
+          <ZoneLegend lang={lang} kind={league.kind} />
           <p className="body-s muted" style={{ margin: 0 }}>
             {dict.table.legend}
           </p>
         </div>
+        {league.kind === "cup" && <KnockoutBracket rounds={knockout} lang={lang} />}
       </main>
       <SiteFooter lang={lang} />
     </div>

@@ -9,12 +9,12 @@ export function isLang(value: string): value is Lang {
 const el = {
   meta: {
     title: "footballmania — Οι 10 κορυφαίες λίγκες της Ευρώπης",
-    description: "Βαθμολογίες των 10 κορυφαίων πρωταθλημάτων της UEFA σε μια ματιά.",
+    description: "Βαθμολογίες των 10 κορυφαίων πρωταθλημάτων της UEFA και του Champions, Europa και Conference League σε μια ματιά.",
   },
   nav: { overview: "Επισκόπηση", leagues: "Πρωταθλήματα", language: "Γλώσσα" },
   overview: {
     title: "Οι 10 κορυφαίες λίγκες της Ευρώπης",
-    subtitle: "Βαθμολογίες σε μια ματιά · Κατάταξη χωρών UEFA",
+    subtitle: "Βαθμολογίες σε μια ματιά · 10 πρωταθλήματα και Champions, Europa, Conference League · Σεζόν",
     fullTable: "Πλήρης βαθμολογία",
   },
   updated: "Ενημέρωση",
@@ -25,7 +25,23 @@ const el = {
     legend: "Α: Αγώνες · Ν: Νίκες · Ι: Ισοπαλίες · Η: Ήττες · ΔΤ: Διαφορά τερμάτων · Β: Βαθμοί",
     caption: "Βαθμολογία",
   },
-  zones: { CL: "Champions League", EL: "Europa League", REL: "Υποβιβασμός" },
+  zones: {
+    CL: "Champions League",
+    EL: "Europa League",
+    REL: "Υποβιβασμός",
+    R16: "Φάση των 16",
+    PO: "Play-off νοκ άουτ",
+    OUT: "Αποκλεισμός",
+  },
+  knockout: {
+    title: "Νοκ άουτ",
+    rounds: { R32: "Play-off", R16: "Φάση των 16", QF: "Προημιτελικοί", SF: "Ημιτελικοί", F: "Τελικός" },
+    empty:
+      "Η φάση των νοκ άουτ ξεκινά τον Φεβρουάριο. Τα ζευγάρια θα εμφανιστούν εδώ μετά την κλήρωση και τη λήξη της φάσης πρωταθλήματος.",
+    pens: "πέν.",
+    unavailable: "Το ταμπλό των νοκ άουτ δεν είναι διαθέσιμο αυτή τη στιγμή.",
+  },
+  europe: "Ευρωπαϊκή διοργάνωση",
   result: { W: "Ν", D: "Ι", L: "Η" },
   resultLong: { W: "Νίκη", D: "Ισοπαλία", L: "Ήττα" },
   team: {
@@ -60,12 +76,12 @@ export type Dictionary = typeof el;
 const en: Dictionary = {
   meta: {
     title: "footballmania — Europe's top 10 leagues",
-    description: "Standings for UEFA's top 10 leagues at a glance.",
+    description: "Standings for UEFA's top 10 leagues and the Champions, Europa and Conference League at a glance.",
   },
   nav: { overview: "Overview", leagues: "Leagues", language: "Language" },
   overview: {
     title: "Europe's top 10 leagues",
-    subtitle: "Standings at a glance · UEFA country ranking",
+    subtitle: "Standings at a glance · 10 leagues plus the Champions, Europa and Conference League · Season",
     fullTable: "Full table",
   },
   updated: "Updated",
@@ -76,7 +92,22 @@ const en: Dictionary = {
     legend: "P: Played · W: Won · D: Drawn · L: Lost · GD: Goal difference · Pts: Points",
     caption: "Standings",
   },
-  zones: { CL: "Champions League", EL: "Europa League", REL: "Relegation" },
+  zones: {
+    CL: "Champions League",
+    EL: "Europa League",
+    REL: "Relegation",
+    R16: "Round of 16",
+    PO: "Knockout play-offs",
+    OUT: "Eliminated",
+  },
+  knockout: {
+    title: "Knockout stage",
+    rounds: { R32: "Play-offs", R16: "Round of 16", QF: "Quarter-finals", SF: "Semi-finals", F: "Final" },
+    empty: "The knockout stage starts in February. The ties will appear here after the league phase and the draw.",
+    pens: "pens",
+    unavailable: "The knockout bracket is unavailable right now.",
+  },
+  europe: "UEFA competition",
   result: { W: "W", D: "D", L: "L" },
   resultLong: { W: "Win", D: "Draw", L: "Loss" },
   team: {
