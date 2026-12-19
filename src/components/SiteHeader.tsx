@@ -4,6 +4,7 @@ import { t, type Lang } from "@/lib/i18n";
 import { paths } from "@/lib/paths";
 import { LangToggle } from "./LangToggle";
 import { Goal } from "./pitch/Goal";
+import { PitchLines } from "./pitch/Lines";
 
 export function Logo({ lang }: { lang: Lang }) {
   return (
@@ -40,6 +41,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
   const live = data.source === "highlightly";
   return (
     <>
+      <PitchLines />
       <Goal side="bottom" />
       <footer className="site-footer body-s muted">{live ? dict.footerLive : dict.footer}</footer>
     </>

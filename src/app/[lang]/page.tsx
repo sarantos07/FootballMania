@@ -1,9 +1,31 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { LeagueCard, MoreLeagues } from "@/components/football";
 import { HeroTitle, LeaderTicker } from "@/components/Hero";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
-import { getLeagues, getStandings } from "@/lib/data/queries";
-import { formatDate, isLang, t } from "@/lib/i18n";
+import { data, LEAGUES, type League, type StandingRow } from "@/lib/data";
+import { knownLeaders } from "@/lib/data/leaders";
+import { getLeague, getLeagues, getStandings } from "@/lib/data/queries";
+import { formatDate, isLang, t, type Lang } from "@/lib/i18n";
+
+const MORE = LEAGUES.filter((l) => l.more);
+
+/**
+ * Live data: the featured leaders plus the other top flights already loaded
+ * by this server (no extra requests). Per request, so newly loaded ones show up.
+ */
+async function LiveTicker({ leagues, tables, lang }: { leagues: League[]; tables: StandingRow[][]; lang: Lang }) {
+  await connection();
+  const known = knownLeaders();
+  return (
+    <LeaderTicker
+      leagues={[...leagues, ...known.map((k) => k.league)]}
+      tables={[...tables, ...known.map((k) => [k.row])]}
+      lang={lang}
+    />
+  );
+}
 
 export default async function OverviewPage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -12,6 +34,10 @@ export default async function OverviewPage({ params }: PageProps<"/[lang]">) {
   const leagues = await getLeagues();
   const tables = await Promise.all(leagues.map((l) => getStandings(l.code)));
   const updatedAt = leagues.map((l) => l.updatedAt).sort().at(-1);
+  // Sample data costs nothing: the ticker shows every league's leader.
+  const sample = data.source === "sample";
+  const more = sample ? (await Promise.all(MORE.map((l) => getLeague(l.code)))).filter((l) => l !== null) : [];
+  const moreTables = await Promise.all(more.map((l) => getStandings(l.code)));
 
   return (
     <div className="page">
@@ -29,7 +55,13 @@ export default async function OverviewPage({ params }: PageProps<"/[lang]">) {
               </span>
             )}
           </div>
-          <LeaderTicker leagues={leagues} tables={tables} lang={lang} />
+          {sample ? (
+            <LeaderTicker leagues={[...leagues, ...more]} tables={[...tables, ...moreTables]} lang={lang} />
+          ) : (
+            <Suspense fallback={<LeaderTicker leagues={leagues} tables={tables} lang={lang} />}>
+              <LiveTicker leagues={leagues} tables={tables} lang={lang} />
+            </Suspense>
+          )}
         </div>
         <div className="league-grid">
           {leagues.map((league, i) => (

@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
  */
 const UNIT = 2;
 const STAND_W = 42; // units: back wall, 4 terraces, railing
-const CANVAS_W = 52; // a little room on the right for confetti
+const CANVAS_W = 90; // room on the right for the confetti to fly over the pitch
 const COLS = 4;
 const COL_W = 9;
 const ROW_H = 7;
@@ -97,7 +97,15 @@ export function Stand() {
         });
       }
 
-      for (const b of bits) px(Math.round(b.x), Math.round(b.y), 1, 1, b.color);
+      // Confetti: 3×3 pixels with a dark outline, so they show over the crowd
+      // too; every other frame they turn edge-on (flutter).
+      for (const b of bits) {
+        const x = Math.round(b.x);
+        const y = Math.round(b.y);
+        const flat = b.life % 4 < 2;
+        px(x - 1, y - 1, 5, flat ? 3 : 5, K);
+        px(x, y, 3, flat ? 1 : 3, b.color);
+      }
     };
 
     // A burst from a random fan in view; the fans around it jump too.
@@ -105,13 +113,13 @@ export function Stand() {
       const visible = fans.filter((f) => f.y > 4 && f.y < rows - 10);
       const from = visible[Math.floor(Math.random() * visible.length)];
       if (!from) return;
-      for (let i = 0; i < 18; i++) {
+      for (let i = 0; i < 30; i++) {
         bits.push({
-          x: from.x + 3,
-          y: from.y,
-          vx: -0.7 + Math.random() * 1.7,
-          vy: -1.3 - Math.random() * 1.3,
-          life: 16 + Math.floor(Math.random() * 8),
+          x: from.x + 2,
+          y: from.y - 1,
+          vx: 0.3 + Math.random() * 3.4, // mostly out over the pitch
+          vy: -2.2 - Math.random() * 2.4,
+          life: 24 + Math.floor(Math.random() * 12),
           color: COLORS[Math.floor(Math.random() * COLORS.length)],
         });
       }
@@ -127,7 +135,7 @@ export function Stand() {
     observer.observe(el);
     if (reduce) return () => observer.disconnect();
 
-    let nextBurst = performance.now() + 3000;
+    let nextBurst = performance.now() + 2000;
     const timer = setInterval(() => {
       if (document.hidden || !wide.matches) return;
       const now = performance.now();
@@ -138,8 +146,8 @@ export function Stand() {
       bits = bits.filter((b) => {
         b.x += b.vx;
         b.y += b.vy;
-        b.vx *= 0.95;
-        b.vy += 0.16;
+        b.vx *= 0.96;
+        b.vy = Math.min(b.vy + 0.18, 1.2); // confetti floats down slowly
         return --b.life > 0;
       });
       draw(now);

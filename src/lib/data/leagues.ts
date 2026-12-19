@@ -283,11 +283,59 @@ export const LEAGUES: LeagueConfig[] = [
   },
 ];
 
+/** Sample-mode teams of the other top flights (a plausible line-up, not this season's exact one). */
+const SAMPLE_TEAMS: Record<string, { played: number; teams: Array<[string, string?]> }> = {
+  ALB: { played: 14, teams: [["Partizani"], ["Tirana"], ["Vllaznia"], ["Egnatia"], ["Dinamo City"], ["Kukësi"], ["Teuta"], ["Bylis"], ["Elbasani"], ["Flamurtari"]] },
+  AND: { played: 10, teams: [["Inter Club d'Escaldes"], ["UE Santa Coloma"], ["FC Santa Coloma"], ["Atlètic d'Escaldes"], ["Penya Encarnada"], ["Pas de la Casa"], ["Ordino"], ["Carroi"]] },
+  ARM: { played: 14, teams: [["Pyunik"], ["Ararat-Armenia"], ["Noah"], ["Urartu"], ["Alashkert"], ["Shirak"], ["Van"], ["Ararat Yerevan"], ["BKMA"], ["Gandzasar"]] },
+  AUT: { played: 16, teams: [["Red Bull Salzburg"], ["Sturm Graz"], ["Rapid Wien"], ["Austria Wien"], ["LASK"], ["Wolfsberger AC"], ["Hartberg"], ["WSG Tirol"], ["Blau-Weiß Linz"], ["Grazer AK"], ["SV Ried"], ["Altach"]] },
+  AZE: { played: 14, teams: [["Qarabağ"], ["Neftçi"], ["Sabah"], ["Zirə"], ["Turan Tovuz"], ["Sumqayıt"], ["Araz-Naxçıvan"], ["Kəpəz"], ["Şamaxı"], ["Qəbələ"]] },
+  BLR: { played: 22, teams: [["Dinamo Minsk"], ["BATE Borisov"], ["Shakhtyor Soligorsk"], ["Neman Grodno"], ["Dinamo Brest"], ["Torpedo-BelAZ"], ["Isloch"], ["Slavia Mozyr"], ["Gomel"], ["Vitebsk"], ["FC Minsk"], ["Arsenal Dzerzhinsk"]] },
+  BIH: { played: 16, teams: [["Zrinjski Mostar"], ["Borac Banja Luka"], ["Sarajevo"], ["Željezničar"], ["Velež Mostar"], ["Široki Brijeg"], ["Sloga Doboj"], ["Posušje"], ["Radnik Bijeljina"], ["Igman Konjic"], ["GOŠK Gabela"], ["Tuzla City"]] },
+  BUL: { played: 16, teams: [["Ludogorets"], ["Levski Sofia"], ["CSKA Sofia"], ["Cherno More"], ["Lokomotiv Plovdiv"], ["Botev Plovdiv"], ["CSKA 1948"], ["Slavia Sofia"], ["Arda"], ["Beroe"], ["Spartak Varna"], ["Septemvri Sofia"]] },
+  CRO: { played: 14, teams: [["Dinamo Zagreb"], ["Hajduk Split"], ["Rijeka"], ["Osijek"], ["Varaždin"], ["Gorica"], ["Lokomotiva"], ["Slaven Belupo"], ["Istra 1961"], ["Vukovar 1991"]] },
+  CYP: { played: 16, teams: [["Pafos", "Πάφος"], ["APOEL", "ΑΠΟΕΛ"], ["Omonia", "Ομόνοια"], ["AEK Larnaca", "ΑΕΚ Λάρνακας"], ["Aris Limassol", "Άρης Λεμεσού"], ["Apollon Limassol", "Απόλλων Λεμεσού"], ["Anorthosis", "Ανόρθωση"], ["AEL Limassol", "ΑΕΛ Λεμεσού"], ["Ethnikos Achna", "Εθνικός Άχνας"], ["Enosis Paralimni", "Ένωση Παραλιμνίου"], ["Omonia Aradippou", "Ομόνοια Αραδίππου"], ["Krasava", "Κράσαβα"], ["Olympiakos Nicosia", "Ολυμπιακός Λευκωσίας"], ["Akritas Chlorakas", "Ακρίτας Χλώρακας"]] },
+  CZE: { played: 16, teams: [["Slavia Praha"], ["Sparta Praha"], ["Viktoria Plzeň"], ["Baník Ostrava"], ["Mladá Boleslav"], ["Sigma Olomouc"], ["Slovan Liberec"], ["Hradec Králové"], ["Jablonec"], ["Bohemians 1905"], ["Teplice"], ["Zlín"]] },
+  DEN: { played: 16, teams: [["Midtjylland"], ["FC København"], ["Brøndby"], ["AGF"], ["Nordsjælland"], ["Randers"], ["Silkeborg"], ["Viborg"], ["OB"], ["Sønderjyske"], ["Vejle"], ["Fredericia"]] },
+  EST: { played: 18, teams: [["Flora"], ["Levadia"], ["Paide"], ["Nõmme Kalju"], ["Narva Trans"], ["Kuressaare"], ["Tammeka"], ["Harju"], ["Nõmme United"], ["Vaprus"]] },
+  FRO: { played: 18, teams: [["KÍ Klaksvík"], ["Víkingur"], ["HB Tórshavn"], ["B36 Tórshavn"], ["NSÍ Runavík"], ["EB/Streymur"], ["B68 Toftir"], ["07 Vestur"], ["Skála"], ["AB Argir"]] },
+  FIN: { played: 22, teams: [["HJK"], ["KuPS"], ["SJK"], ["Ilves"], ["Inter Turku"], ["VPS"], ["FC Lahti"], ["Gnistan"], ["Haka"], ["IFK Mariehamn"], ["AC Oulu"], ["KTP"]] },
+  GEO: { played: 14, teams: [["Dinamo Tbilisi"], ["Dinamo Batumi"], ["Torpedo Kutaisi"], ["Iberia 1999"], ["Dila Gori"], ["Samgurali"], ["Kolkheti Poti"], ["Gagra"], ["Telavi"], ["Spaeri"]] },
+  GIB: { played: 14, teams: [["Lincoln Red Imps"], ["Europa FC"], ["St Joseph's"], ["Manchester 62"], ["Lions Gibraltar"], ["Mons Calpe"], ["College 1975"], ["Glacis United"], ["Bruno's Magpies"], ["Europa Point"]] },
+  HUN: { played: 16, teams: [["Ferencváros"], ["Puskás Akadémia"], ["Paks"], ["Debrecen"], ["Győr"], ["MTK"], ["Újpest"], ["Diósgyőr"], ["Zalaegerszeg"], ["Nyíregyháza"], ["Kisvárda"], ["Kazincbarcika"]] },
+  ISL: { played: 22, teams: [["Víkingur Reykjavík"], ["Breiðablik"], ["Valur"], ["Stjarnan"], ["KR"], ["FH"], ["ÍA"], ["Fram"], ["KA"], ["Vestri"], ["ÍBV"], ["Afturelding"]] },
+  ISR: { played: 16, teams: [["Maccabi Tel Aviv"], ["Hapoel Be'er Sheva"], ["Maccabi Haifa"], ["Hapoel Tel Aviv"], ["Beitar Jerusalem"], ["Maccabi Netanya"], ["Hapoel Haifa"], ["Bnei Sakhnin"], ["Hapoel Jerusalem"], ["Ironi Kiryat Shmona"], ["Maccabi Bnei Reineh"], ["Ashdod"]] },
+  KAZ: { played: 22, teams: [["Kairat"], ["Astana"], ["Tobol"], ["Aktobe"], ["Ordabasy"], ["Shakhter Karagandy"], ["Yelimay"], ["Atyrau"], ["Zhetysu"], ["Kaisar"], ["Okzhetpes"], ["Turan"]] },
+  KOS: { played: 14, teams: [["Ballkani"], ["Drita"], ["Prishtina"], ["Llapi"], ["Gjilani"], ["Malisheva"], ["Dukagjini"], ["Ferizaj"], ["Suhareka"], ["Feronikeli"]] },
+  LVA: { played: 18, teams: [["RFS"], ["Riga FC"], ["Auda"], ["Liepāja"], ["Valmiera"], ["Daugavpils"], ["Jelgava"], ["Super Nova"], ["Tukums 2000"], ["Grobiņa"]] },
+  LTU: { played: 18, teams: [["Žalgiris"], ["Kauno Žalgiris"], ["Hegelmann"], ["Sūduva"], ["Banga"], ["Panevėžys"], ["Džiugas"], ["Dainava"], ["Šiauliai"], ["TransINVEST"]] },
+  LUX: { played: 16, teams: [["F91 Dudelange"], ["Differdange 03"], ["Swift Hesperange"], ["Progrès Niederkorn"], ["Racing Union"], ["Fola Esch"], ["Jeunesse Esch"], ["Victoria Rosport"], ["UNA Strassen"], ["Mondorf"], ["Käerjéng"], ["Hostert"]] },
+  MLT: { played: 16, teams: [["Hamrun Spartans"], ["Floriana"], ["Birkirkara"], ["Hibernians"], ["Valletta"], ["Sliema Wanderers"], ["Marsaxlokk"], ["Gżira United"], ["Balzan"], ["Mosta"], ["Naxxar Lions"], ["Żabbar St. Patrick"]] },
+  MDA: { played: 10, teams: [["Sheriff Tiraspol"], ["Petrocub"], ["Milsami Orhei"], ["Zimbru Chișinău"], ["Dacia Buiucani"], ["Spartanii"], ["Bălți"], ["Florești"]] },
+  MNE: { played: 14, teams: [["Budućnost"], ["Dečić"], ["Sutjeska"], ["Mornar"], ["Jezero"], ["Petrovac"], ["Arsenal Tivat"], ["Mladost Lješkopolje"], ["Jedinstvo"], ["Bokelj"]] },
+  MKD: { played: 16, teams: [["Shkëndija"], ["Vardar"], ["Struga"], ["Shkupi"], ["Rabotnički"], ["Sileks"], ["Tikvesh"], ["Bashkimi"], ["Pelister"], ["Voska Sport"], ["Brera Strumica"], ["Makedonija GP"]] },
+  NIR: { played: 16, teams: [["Linfield"], ["Larne"], ["Glentoran"], ["Cliftonville"], ["Crusaders"], ["Coleraine"], ["Dungannon Swifts"], ["Portadown"], ["Glenavon"], ["Carrick Rangers"], ["Ballymena United"], ["Bangor"]] },
+  NOR: { played: 30, teams: [["Bodø/Glimt"], ["Molde"], ["Rosenborg"], ["Brann"], ["Viking"], ["Vålerenga"], ["Lillestrøm"], ["Tromsø"], ["Fredrikstad"], ["Sarpsborg 08"], ["Strømsgodset"], ["HamKam"], ["Sandefjord"], ["KFUM Oslo"], ["Kristiansund"], ["Bryne"]] },
+  POL: { played: 16, teams: [["Lech Poznań"], ["Legia Warszawa"], ["Jagiellonia"], ["Raków Częstochowa"], ["Pogoń Szczecin"], ["Górnik Zabrze"], ["Cracovia"], ["Widzew Łódź"], ["Wisła Płock"], ["Motor Lublin"], ["Zagłębie Lubin"], ["GKS Katowice"], ["Piast Gliwice"], ["Korona Kielce"], ["Radomiak Radom"], ["Lechia Gdańsk"]] },
+  IRL: { played: 18, teams: [["Shamrock Rovers"], ["Shelbourne"], ["Derry City"], ["Bohemians"], ["St Patrick's Athletic"], ["Galway United"], ["Drogheda United"], ["Sligo Rovers"], ["Waterford"], ["Cork City"]] },
+  ROU: { played: 16, teams: [["FCSB"], ["CFR Cluj"], ["Universitatea Craiova"], ["Rapid București"], ["Dinamo București"], ["Universitatea Cluj"], ["Farul Constanța"], ["Petrolul Ploiești"], ["Oțelul Galați"], ["Hermannstadt"], ["UTA Arad"], ["Botoșani"], ["Csíkszereda"], ["Metaloglobus"], ["Unirea Slobozia"], ["Argeș Pitești"]] },
+  RUS: { played: 16, teams: [["Zenit"], ["Krasnodar"], ["Spartak Moscow"], ["CSKA Moscow"], ["Lokomotiv Moscow"], ["Dynamo Moscow"], ["Rostov"], ["Rubin Kazan"], ["Akhmat Grozny"], ["Krylia Sovetov"], ["Baltika"], ["Orenburg"], ["Dynamo Makhachkala"], ["Pari NN"], ["Akron Tolyatti"], ["Sochi"]] },
+  SMR: { played: 16, teams: [["Tre Penne"], ["La Fiorita"], ["Virtus"], ["Folgore"], ["Tre Fiori"], ["Cosmos"], ["Murata"], ["Libertas"], ["Juvenes/Dogana"], ["Domagnano"], ["Faetano"], ["Fiorentino"]] },
+  SCO: { played: 16, teams: [["Celtic"], ["Rangers"], ["Hearts"], ["Hibernian"], ["Aberdeen"], ["Motherwell"], ["Dundee United"], ["St Mirren"], ["Kilmarnock"], ["Dundee"], ["Falkirk"], ["Livingston"]] },
+  SRB: { played: 16, teams: [["Crvena zvezda"], ["Partizan"], ["Vojvodina"], ["TSC Bačka Topola"], ["Čukarički"], ["Novi Pazar"], ["Radnički 1923"], ["OFK Beograd"], ["Spartak Subotica"], ["Železničar Pančevo"], ["Mladost Lučani"], ["IMT"], ["Radnik Surdulica"], ["Napredak Kruševac"], ["Javor Ivanjica"], ["Radnički Niš"]] },
+  SVK: { played: 16, teams: [["Slovan Bratislava"], ["Žilina"], ["Spartak Trnava"], ["DAC Dunajská Streda"], ["Podbrezová"], ["Ružomberok"], ["Michalovce"], ["Trenčín"], ["Komárno"], ["Skalica"], ["Košice"], ["Prešov"]] },
+  SVN: { played: 14, teams: [["Olimpija Ljubljana"], ["Celje"], ["Maribor"], ["Koper"], ["Bravo"], ["Mura"], ["Radomlje"], ["Domžale"], ["Primorje"], ["Aluminij"]] },
+  SWE: { played: 30, teams: [["Malmö FF"], ["Mjällby"], ["Hammarby"], ["AIK"], ["Djurgården"], ["Elfsborg"], ["GAIS"], ["Häcken"], ["IFK Göteborg"], ["Sirius"], ["Brommapojkarna"], ["Degerfors"], ["Halmstad"], ["Värnamo"], ["Norrköping"], ["Östers IF"]] },
+  SUI: { played: 16, teams: [["Basel"], ["Young Boys"], ["Servette"], ["Lugano"], ["Luzern"], ["St. Gallen"], ["Zürich"], ["Lausanne-Sport"], ["Sion"], ["Thun"], ["Grasshoppers"], ["Winterthur"]] },
+  UKR: { played: 16, teams: [["Shakhtar Donetsk"], ["Dynamo Kyiv"], ["Polissya Zhytomyr"], ["Kryvbas"], ["LNZ Cherkasy"], ["Oleksandriya"], ["Karpaty Lviv"], ["Zorya Luhansk"], ["Kolos Kovalivka"], ["Veres Rivne"], ["Obolon"], ["Rukh Lviv"], ["Metalist 1925"], ["Kudrivka"], ["Epitsentr"], ["Poltava"]] },
+  WAL: { played: 16, teams: [["The New Saints"], ["Connah's Quay Nomads"], ["Penybont"], ["Caernarfon Town"], ["Bala Town"], ["Cardiff Met"], ["Barry Town"], ["Haverfordwest County"], ["Colwyn Bay"], ["Briton Ferry"], ["Flint Town United"], ["Llanelli Town"]] },
+};
+
 /**
  * The other UEFA top flights (Liechtenstein has no league of its own). Not on
  * the homepage cards and not prerendered: they cost API requests only when
- * someone opens them, and refresh every 12 hours. No sample teams: in sample
- * mode their tables are empty. No zones: qualification rules differ too much.
+ * someone opens them, and refresh every 12 hours. Sample teams below. No
+ * zones: qualification rules differ too much.
  */
 const MORE: LeagueConfig[] = (
   [
@@ -343,9 +391,9 @@ const MORE: LeagueConfig[] = (
   uefaRank: null,
   name,
   country: { el, en },
-  played: 0,
+  played: SAMPLE_TEAMS[code].played,
   api: { country: countries[0], countries: [...countries], names: [...names] },
-  teams: [],
+  teams: SAMPLE_TEAMS[code].teams,
 }));
 
 /** The 10 top leagues and the 3 UEFA competitions: homepage cards and prerendered pages. */

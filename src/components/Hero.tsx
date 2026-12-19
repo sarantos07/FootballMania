@@ -40,7 +40,10 @@ export function LeaderTicker({ leagues, tables, lang }: { leagues: League[]; tab
         className="ticker__item"
         tabIndex={copy ? -1 : undefined}
       >
-        <span className="ticker__code">{league.name}</span>
+        {/* The other top flights by country: many are just "Premier League". */}
+        <span className="ticker__code">
+          {league.kind === "league" && league.uefaRank === null ? league.country[lang] : league.name}
+        </span>
         <span className="ticker__team">{teamName(row.team, lang)}</span>
         <span className="ticker__pts">{row.points}</span>
       </Link>
@@ -48,7 +51,8 @@ export function LeaderTicker({ leagues, tables, lang }: { leagues: League[]; tab
 
   return (
     <nav className="ticker" aria-label={t(lang).overview.leaders}>
-      <div className="ticker__track">
+      {/* ~3.5s per leader, so the speed stays the same however many there are. */}
+      <div className="ticker__track" style={{ animationDuration: `${items.length * 3.5}s` }}>
         <div className="ticker__list">{list(false)}</div>
         {/* Second copy makes the loop seamless; hidden from assistive tech. */}
         <div className="ticker__list" aria-hidden="true">

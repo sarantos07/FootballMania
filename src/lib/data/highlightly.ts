@@ -12,6 +12,7 @@
 import { cacheLife } from "next/cache";
 import { buildKnockout, knockoutRoundOf, type KnockoutMatch } from "./knockout";
 import { FEATURED, LEAGUES, zoneFor, type LeagueConfig } from "./leagues";
+import { rememberLeader } from "./leaders";
 import { initialsFor, mockProvider, slugify } from "./mock";
 import type {
   DataProvider,
@@ -240,7 +241,7 @@ async function realStandings(code: LeagueCode): Promise<{ rows: StandingRow[]; r
 async function realLeague(code: LeagueCode): Promise<League> {
   const config = configFor(code);
   const { rows, season } = await realStandings(code);
-  return {
+  const league: League = {
     code,
     kind: config.kind,
     uefaRank: config.uefaRank,
@@ -250,6 +251,8 @@ async function realLeague(code: LeagueCode): Promise<League> {
     matchday: Math.max(...rows.map((r) => r.played)),
     updatedAt: new Date().toISOString().slice(0, 10),
   };
+  if (config.more) rememberLeader(league, rows[0]);
+  return league;
 }
 
 function isFinished(m: ApiMatch): boolean {

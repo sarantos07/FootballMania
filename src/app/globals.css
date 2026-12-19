@@ -210,7 +210,10 @@ main.container {
   background: var(--color-surface);
 }
 .site-footer {
-  padding: var(--space-24) 0 var(--space-48);
+  /* Fixed height: the pitch lines end this far above the bottom of the page. */
+  box-sizing: border-box;
+  height: var(--footer-h);
+  padding: var(--space-24) 0 0;
   text-align: center;
 }
 
@@ -1583,13 +1586,17 @@ body {
   display: none;
 }
 @media (min-width: 1340px) {
+  /* Keep the logo clear of the stand. */
+  .site-header__inner {
+    padding-left: 120px;
+  }
   .pitch-stand {
     display: block;
     position: fixed;
     z-index: 1;
     top: 0;
     left: 0;
-    width: 104px;
+    width: 180px;
     height: 100vh;
     image-rendering: pixelated;
     pointer-events: none;
@@ -1597,6 +1604,59 @@ body {
 }
 @media (max-width: 720px) {
   .pitch-goal {
+    --px: 2px;
+  }
+}
+
+/* Pitch markings (Lines.tsx): from the top goal line (192px) to the bottom
+   goal line (just above the footer), behind the content. */
+:root {
+  --footer-h: 96px;
+  --pitch-inset: 6px;
+  --line: rgba(246, 242, 230, 0.42);
+}
+.page {
+  position: relative;
+}
+.pitch-lines {
+  --px: 3px;
+  position: absolute;
+  z-index: -1;
+  top: 192px;
+  bottom: var(--footer-h);
+  left: var(--pitch-inset);
+  right: var(--pitch-inset);
+  border: var(--px) solid var(--line);
+  pointer-events: none;
+}
+.pitch-lines__half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--px);
+  background: var(--line);
+}
+.pitch-lines__circle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(97 * var(--px));
+  height: calc(97 * var(--px));
+  translate: -50% calc(-50% + var(--px) / 2);
+  fill: var(--line);
+}
+.pitch-goal--bottom {
+  position: relative; /* over the bottom goal line */
+}
+@media (min-width: 1340px) {
+  /* Between the stand and the content. */
+  :root {
+    --pitch-inset: 94px;
+  }
+}
+@media (max-width: 720px) {
+  .pitch-lines {
     --px: 2px;
   }
 }
