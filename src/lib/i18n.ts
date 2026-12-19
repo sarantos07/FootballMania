@@ -25,6 +25,11 @@ const el = {
     pos: "#", team: "Ομάδα", p: "Α", w: "Ν", d: "Ι", l: "Η", goals: "Γκολ", gd: "ΔΤ", pts: "Β", form: "Φόρμα",
     legend: "Α: Αγώνες · Ν: Νίκες · Ι: Ισοπαλίες · Η: Ήττες · ΔΤ: Διαφορά τερμάτων · Β: Βαθμοί",
     caption: "Βαθμολογία",
+    empty: "Δεν υπάρχει βαθμολογία για αυτή τη λίγκα αυτή τη στιγμή. Θα εμφανιστεί μόλις είναι διαθέσιμα τα δεδομένα.",
+  },
+  more: {
+    title: "Όλα τα πρωταθλήματα της Ευρώπης",
+    note: "Οι πρώτες κατηγορίες των υπόλοιπων χωρών της UEFA. Η βαθμολογία ανανεώνεται κάθε 12 ώρες.",
   },
   zones: {
     CL: "Champions League",
@@ -99,6 +104,11 @@ const en: Dictionary = {
     pos: "#", team: "Team", p: "P", w: "W", d: "D", l: "L", goals: "Goals", gd: "GD", pts: "Pts", form: "Form",
     legend: "P: Played · W: Won · D: Drawn · L: Lost · GD: Goal difference · Pts: Points",
     caption: "Standings",
+    empty: "There is no table for this league right now. It will appear as soon as the data is available.",
+  },
+  more: {
+    title: "All European leagues",
+    note: "The top flights of the other UEFA countries. Tables refresh every 12 hours.",
   },
   zones: {
     CL: "Champions League",

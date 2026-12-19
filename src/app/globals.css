@@ -1215,7 +1215,7 @@ html.motion .hero-title__word--accent .hero-title__letter {
     --bz: 72px;
     right: 28px;
     bottom: auto;
-    top: calc(var(--header-h) + 24px);
+    top: calc(var(--header-h) + 120px);
     transition: top 200ms ease;
   }
 }
@@ -1317,6 +1317,47 @@ html.motion .ballzy:not(.is-air, .is-sleeping) .ballzy__sprite {
   to {
     opacity: 0;
     transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* Confetti (goal celebration, opening a fact) */
+.ballzy__confetti {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+}
+.ballzy__confetti i {
+  position: absolute;
+  width: calc(var(--bz) / 14);
+  height: calc(var(--bz) / 14);
+  background: var(--lime);
+  opacity: 0;
+}
+.ballzy__confetti i:nth-child(3n + 2) { background: #ff8a1f; }
+.ballzy__confetti i:nth-child(3n) { background: #f6f2e6; }
+.ballzy.is-confetti .ballzy__confetti i {
+  animation: bz-confetti 900ms steps(9) both;
+}
+.ballzy__confetti i:nth-child(1) { --dx: -44px; --dy: -40px; --r: 180deg; }
+.ballzy__confetti i:nth-child(2) { --dx: -28px; --dy: -58px; --r: -90deg; }
+.ballzy__confetti i:nth-child(3) { --dx: -8px; --dy: -66px; --r: 270deg; }
+.ballzy__confetti i:nth-child(4) { --dx: 12px; --dy: -62px; --r: -180deg; }
+.ballzy__confetti i:nth-child(5) { --dx: 30px; --dy: -50px; --r: 90deg; }
+.ballzy__confetti i:nth-child(6) { --dx: 44px; --dy: -30px; --r: -270deg; }
+.ballzy__confetti i:nth-child(7) { --dx: -54px; --dy: -14px; --r: 90deg; }
+.ballzy__confetti i:nth-child(8) { --dx: 52px; --dy: -8px; --r: -90deg; }
+@keyframes bz-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 26px)) rotate(var(--r));
   }
 }
 
@@ -1436,4 +1477,81 @@ html.motion .ballzy__bubble {
 .ballzy__more:active {
   translate: 2px 2px;
   box-shadow: 1px 1px 0 #ff8a1f;
+}
+
+/* ---------- The other UEFA top flights (homepage section, league-page disclosure) */
+.more-leagues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-top: var(--space-48);
+}
+.more-leagues h2,
+.more-leagues p {
+  margin: 0;
+}
+.more-leagues__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.more-leagues__link {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-12);
+  align-items: center;
+  height: 100%;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid rgba(243, 239, 227, 0.16);
+  border-radius: var(--radius-md);
+  background: rgba(15, 22, 13, 0.35);
+  color: var(--cream-text);
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.more-leagues__link .chip__code {
+  grid-row: span 2;
+  color: var(--lime);
+}
+.more-leagues__link .muted {
+  color: var(--cream-muted);
+}
+.more-leagues__country {
+  font-weight: 700;
+}
+.more-leagues__link:hover,
+.more-leagues__link[aria-current="page"] {
+  border-color: var(--lime);
+  background: rgba(198, 243, 107, 0.08);
+}
+.more-leagues--details {
+  margin-top: 0;
+}
+.more-leagues--details summary {
+  width: fit-content;
+  padding: var(--space-8) var(--space-16);
+  border: 1px dashed rgba(243, 239, 227, 0.35);
+  border-radius: var(--radius-full);
+  color: var(--cream-text);
+  cursor: pointer;
+}
+.more-leagues--details summary:hover {
+  border-color: var(--lime);
+}
+.more-leagues--details[open] summary {
+  margin-bottom: var(--space-4);
+}
+@media (max-width: 560px) {
+  .more-leagues__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .more-leagues__link {
+    grid-template-columns: 1fr;
+  }
+  .more-leagues__link .chip__code {
+    grid-row: auto;
+  }
 }

@@ -9,4 +9,4 @@ import type { DataProvider } from "./types";
 export const data: DataProvider = hasHighlightlyKey() ? highlightlyProvider : mockProvider;
 
 export * from "./types";
-export { LEAGUES, LEAGUE_CODES, isLeagueCode } from "./leagues";
+export { FEATURED, FEATURED_CODES, LEAGUES, LEAGUE_CODES, isLeagueCode } from "./leagues";

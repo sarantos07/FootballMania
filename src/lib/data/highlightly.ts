@@ -4,13 +4,14 @@
  * Budget: the free plan allows 100 requests a day, so every request is cached
  * and shared between pages and languages:
  *   - league lookup (id + current season): 1 per league, cached for days
- *   - standings: 1 per league, refreshed every 4 hours
+ *   - standings: 1 per league, refreshed every 4 hours (12 for the other top
+ *     flights, which load only when their page is opened)
  *   - team matches: 2 per team (home + away), only when a team page is opened
  * Any failure for a league falls back to the sample data for that league.
  */
 import { cacheLife } from "next/cache";
 import { buildKnockout, knockoutRoundOf, type KnockoutMatch } from "./knockout";
-import { LEAGUES, zoneFor, type LeagueConfig } from "./leagues";
+import { FEATURED, LEAGUES, zoneFor, type LeagueConfig } from "./leagues";
 import { initialsFor, mockProvider, slugify } from "./mock";
 import type {
   DataProvider,
@@ -87,10 +88,18 @@ export function hasHighlightlyKey(): boolean {
   return Boolean(process.env.HIGHLIGHTLY_API_KEY);
 }
 
+type Ttl = "days" | "12h" | "4h";
+
+/** How often a league's standings and matches are refreshed. */
+function ttlFor(config: LeagueConfig): Ttl {
+  return config.more ? "12h" : "4h";
+}
+
 /** One cached GET. `ttl` picks how long the response is reused. */
-async function get<T>(path: string, query: Record<string, string | number>, ttl: "days" | "4h"): Promise<T> {
+async function get<T>(path: string, query: Record<string, string | number>, ttl: Ttl): Promise<T> {
   "use cache";
   if (ttl === "days") cacheLife("days");
+  else if (ttl === "12h") cacheLife({ stale: 300, revalidate: 12 * 3600, expire: 48 * 3600 });
   else cacheLife({ stale: 300, revalidate: 4 * 3600, expire: 24 * 3600 });
 
   const key = process.env.HIGHLIGHTLY_API_KEY;
@@ -127,15 +136,19 @@ async function resolveLeague(config: LeagueConfig): Promise<{ id: number; season
     const now = new Date();
     return { id: config.api.id, season: now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1 };
   }
-  const res = await get<Paginated<ApiLeague>>("/leagues", { countryName: config.api.country }, "days");
+  // Country spellings differ between APIs: try each until one has leagues.
+  let candidates: ApiLeague[] = [];
+  for (const countryName of config.api.countries ?? [config.api.country]) {
+    candidates = (await get<Paginated<ApiLeague>>("/leagues", { countryName }, "days")).data;
+    if (candidates.length) break;
+  }
   const wanted = config.api.names.map(normalize);
-  const candidates = res.data;
   const match =
     candidates.find((l) => wanted.includes(normalize(l.name))) ??
     candidates.find((l) => wanted.some((w) => normalize(l.name).startsWith(w)));
   if (!match) {
     throw new Error(
-      `[highlightly] league not found for ${config.code}; got: ${res.data.map((l) => `${l.id}:${l.name}`).join(", ")}`,
+      `[highlightly] league not found for ${config.code}; got: ${candidates.map((l) => `${l.id}:${l.name}`).join(", ")}`,
     );
   }
   const season = Math.max(...(match.seasons ?? []).map((s) => s.season));
@@ -187,13 +200,22 @@ function split(s: ApiStats | undefined): SplitStats {
 
 // ---------- real data
 
-async function realStandings(code: LeagueCode): Promise<{ rows: StandingRow[]; raw: ApiStandingRow[]; season: number }> {
-  const config = configFor(code);
-  const { id, season } = await resolveLeague(config);
-  const res = await get<ApiStandings>("/standings", { leagueId: id, season }, "4h");
-  // Leagues with play-offs return several groups; the regular season is the largest.
+/** Leagues with play-offs return several groups; the regular season is the largest. */
+async function largestGroup(leagueId: number, season: number, config: LeagueConfig) {
+  const res = await get<ApiStandings>("/standings", { leagueId, season }, ttlFor(config));
   const group = [...res.groups].sort((a, b) => b.standings.length - a.standings.length)[0];
-  if (!group?.standings.length) throw new Error(`[highlightly] empty standings for ${code}`);
+  return group?.standings.length ? group : null;
+}
+
+async function realStandings(code: LeagueCode): Promise<{ rows: StandingRow[]; raw: ApiStandingRow[]; id: number; season: number }> {
+  const config = configFor(code);
+  const resolved = await resolveLeague(config);
+  let season = resolved.season;
+  let group = await largestGroup(resolved.id, season, config);
+  // A looked-up league may already list next season with an empty table
+  // (calendar-year leagues in winter): fall back to the season before.
+  if (!group && !config.api.id) group = await largestGroup(resolved.id, --season, config);
+  if (!group) throw new Error(`[highlightly] empty standings for ${code}`);
   const raw = [...group.standings].sort((a, b) => a.position - b.position);
   const rows = raw.map((r) => {
     const t = r.total;
@@ -212,7 +234,7 @@ async function realStandings(code: LeagueCode): Promise<{ rows: StandingRow[]; r
       zone: zoneFor(config, r.position, raw.length),
     };
   });
-  return { rows, raw, season };
+  return { rows, raw, id: resolved.id, season };
 }
 
 async function realLeague(code: LeagueCode): Promise<League> {
@@ -250,14 +272,14 @@ function apiMatch(m: ApiMatch, config: LeagueConfig): Match {
  * of requests (100 matches each, the API maximum) per league instead of two
  * per team.
  */
-async function leagueMatches(leagueId: number, season: number): Promise<ApiMatch[]> {
+async function leagueMatches(leagueId: number, season: number, ttl: Ttl = "4h"): Promise<ApiMatch[]> {
   const PAGE = 100;
   const query = { leagueId, season, limit: PAGE };
-  const first = await get<Paginated<ApiMatch>>("/matches", { ...query, offset: 0 }, "4h");
+  const first = await get<Paginated<ApiMatch>>("/matches", { ...query, offset: 0 }, ttl);
   const total = first.pagination?.totalCount ?? first.data.length;
   const rest = await Promise.all(
     Array.from({ length: Math.max(0, Math.ceil(total / PAGE) - 1) }, (_, i) =>
-      get<Paginated<ApiMatch>>("/matches", { ...query, offset: (i + 1) * PAGE }, "4h"),
+      get<Paginated<ApiMatch>>("/matches", { ...query, offset: (i + 1) * PAGE }, ttl),
     ),
   );
   return [first, ...rest]
@@ -272,7 +294,7 @@ async function leagueMatches(leagueId: number, season: number): Promise<ApiMatch
  */
 async function realTeam(code: LeagueCode, slug: string): Promise<Fetched<TeamDetail | null>> {
   const config = configFor(code);
-  const [{ rows, raw }, league, ids] = await Promise.all([realStandings(code), realLeague(code), resolveLeague(config)]);
+  const [{ rows, raw, id, season }, league] = await Promise.all([realStandings(code), realLeague(code)]);
   const index = rows.findIndex((r) => r.team.slug === slug);
   if (index < 0) return { value: null, degraded: false }; // the team really doesn't exist
   const row = rows[index];
@@ -281,7 +303,7 @@ async function realTeam(code: LeagueCode, slug: string): Promise<Fetched<TeamDet
   let matches: ApiMatch[];
   try {
     const teamId = row.team.id;
-    matches = (await leagueMatches(ids.id, ids.season)).filter(
+    matches = (await leagueMatches(id, season, ttlFor(config))).filter(
       (m) => m.homeTeam.id === teamId || m.awayTeam.id === teamId,
     );
   } catch (error) {
@@ -330,7 +352,8 @@ export const highlightlyProvider: DataProvider = {
   source: "highlightly",
 
   async getLeagues() {
-    const all = await Promise.all(LEAGUES.map((l) => highlightlyProvider.getLeague(l.code)));
+    // Only the featured competitions: the other top flights load on their own pages.
+    const all = await Promise.all(FEATURED.map((l) => highlightlyProvider.getLeague(l.code)));
     return {
       value: all.map((r) => r.value).filter((l): l is League => l !== null),
       degraded: all.some((r) => r.degraded),

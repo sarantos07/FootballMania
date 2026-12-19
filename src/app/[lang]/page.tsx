@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { LeagueCard } from "@/components/football";
+import { LeagueCard, MoreLeagues } from "@/components/football";
 import { HeroTitle, LeaderTicker } from "@/components/Hero";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { getLeagues, getStandings } from "@/lib/data/queries";
@@ -36,6 +36,7 @@ export default async function OverviewPage({ params }: PageProps<"/[lang]">) {
             <LeagueCard key={league.code} league={league} top={tables[i].slice(0, 3)} lang={lang} />
           ))}
         </div>
+        <MoreLeagues lang={lang} />
       </main>
       <SiteFooter lang={lang} />
     </div>

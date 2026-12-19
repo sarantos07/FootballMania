@@ -4,7 +4,7 @@
  * The output is deterministic, so the same numbers appear on every page and
  * every reload. It is sample data, not real results.
  */
-import { LEAGUES, zoneFor, type LeagueConfig } from "./leagues";
+import { FEATURED, LEAGUES, zoneFor, type LeagueConfig } from "./leagues";
 import type {
   DataProvider,
   Fetched,
@@ -87,6 +87,7 @@ interface Fixture {
 
 /** Double round-robin schedule using the circle method. */
 function schedule(teamCount: number, random: () => number): Fixture[] {
+  if (teamCount < 2) return []; // the other top flights have no sample teams
   const order = Array.from({ length: teamCount }, (_, i) => i);
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -284,7 +285,7 @@ export const mockProvider: DataProvider = {
   source: "sample",
 
   async getLeagues() {
-    return ok(LEAGUES.map((l) => season(l.code)!.league));
+    return ok(FEATURED.map((l) => season(l.code)!.league));
   },
 
   async getLeague(code) {

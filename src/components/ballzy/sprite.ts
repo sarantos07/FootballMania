@@ -125,6 +125,17 @@ export const BODIES = {
     "......KKWWWWWWWWK.......",
     ...STAND.slice(8),
   ],
+  // Celebration: on his knees, arms up, two rows lower (the head moves down with it).
+  cheer: [
+    BLANK,
+    BLANK,
+    ...ARMS_UP_TOP,
+    ".......KWWWWWWWWK.......",
+    ".......KWWWKKWWWK.......",
+    ".......KLLK..KLLK.......",
+    "......KLLLKKKLLLOOOGGK..",
+    "......KKKKKKKKKKKKKKKK..",
+  ],
   // Sitting: three rows lower (the head moves down with it), legs out in front.
   sit: [
     BLANK,

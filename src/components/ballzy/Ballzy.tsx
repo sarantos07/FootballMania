@@ -36,7 +36,8 @@ function Sprite() {
   );
 }
 
-type Engine = { talk: (on: boolean) => void; poke: () => void; stop: () => void };
+type Engine = { talk: (on: boolean) => void; poke: () => void; cheer: () => void; stop: () => void };
+type Step = [BodyName | null, HeadName | null, number, (() => void)?];
 
 /** Everything that moves: frames, idle routine, sleep, scroll hops and landing. Runs after hydration only. */
 function startEngine(el: HTMLElement): Engine {
@@ -46,6 +47,7 @@ function startEngine(el: HTMLElement): Engine {
   const hopper = el.querySelector<HTMLElement>(".ballzy__hop")!;
   const sprite = el.querySelector<SVGSVGElement>(".ballzy__sprite")!;
   const headwrap = el.querySelector<SVGGElement>(".ballzy__headwrap")!;
+  const ball = el.querySelector<HTMLElement>(".ballzy__ball")!;
   const bodies = new Map([...el.querySelectorAll<SVGGElement>("[data-body]")].map((g) => [g.dataset.body as BodyName, g]));
   const heads = new Map([...el.querySelectorAll<SVGGElement>("[data-head]")].map((g) => [g.dataset.head as HeadName, g]));
 
@@ -56,7 +58,7 @@ function startEngine(el: HTMLElement): Engine {
       bodies.get(body)?.setAttribute("display", "none");
       bodies.get(b)?.removeAttribute("display");
       body = b;
-      headwrap.setAttribute("transform", b === "sit" ? "translate(0 3)" : "");
+      headwrap.setAttribute("transform", b === "sit" ? "translate(0 3)" : b === "cheer" ? "translate(0 2)" : "");
     }
     if (h && h !== head) {
       heads.get(head)?.setAttribute("display", "none");
@@ -84,22 +86,65 @@ function startEngine(el: HTMLElement): Engine {
   let talking = false;
   let lastActive = Date.now();
 
-  // A sequence of frames; starting a new one (or calling stopSeq) cancels the old.
+  // Animations started by idle actions: a scroll (stopSeq) cancels them all.
+  const anims = new Set<Animation>();
+  const anim = (target: Element, keyframes: Keyframe[], options: KeyframeAnimationOptions) => {
+    const a = target.animate(keyframes, options);
+    anims.add(a);
+    const forget = () => void (a.effect?.getComputedTiming().fill === "forwards" || anims.delete(a));
+    a.finished.then(forget, () => anims.delete(a));
+    return a;
+  };
+  const up = (px: number): Keyframe[] => [
+    { translate: "0 0", easing: "cubic-bezier(0.2, 0.8, 0.4, 1)" },
+    { translate: `0 -${px}px`, offset: 0.45, easing: "cubic-bezier(0.6, 0, 0.8, 0.2)" },
+    { translate: "0 0" },
+  ];
+  const restart = (cls: string) => {
+    el.classList.remove(cls);
+    void el.offsetWidth; // restart the CSS animation
+    el.classList.add(cls);
+  };
+  const squash = () => {
+    sprite.animate(
+      [{ transform: "scale(1.2, 0.78)" }, { transform: "scale(0.94, 1.06)", offset: 0.55 }, { transform: "none" }],
+      { duration: 300, easing: "ease-out" },
+    );
+    restart("is-dusting");
+  };
+
+  // A sequence of frames, each with an optional effect; starting a new one (or
+  // calling stopSeq) cancels the old.
   let seq = 0;
-  const play = (steps: Array<[BodyName | null, HeadName | null, number]>, done?: () => void) => {
+  let busy = false;
+  const play = (steps: Step[], done?: () => void) => {
     const id = ++seq;
+    busy = true;
     const step = (i: number) => {
       if (id !== seq) return;
-      if (i === steps.length) return done?.();
-      const [b, h, ms] = steps[i];
+      if (i === steps.length) {
+        busy = false;
+        return done?.();
+      }
+      const [b, h, ms, fx] = steps[i];
       frame(b, h);
+      fx?.();
       later(() => step(i + 1), ms);
     };
     step(0);
   };
   const stopSeq = () => {
     seq++;
+    busy = false;
+    anims.forEach((a) => a.cancel());
+    anims.clear();
+    sprite.style.transformOrigin = "";
     el.classList.remove("is-juggling", "is-spinning");
+  };
+  // Ball positions relative to its spot by the left foot, in sprite widths.
+  const at = (x: number, y: number, opacity = 1): Keyframe => {
+    const bz = el.offsetWidth;
+    return { opacity, transform: `translate(${x * bz}px, ${y * bz}px)` };
   };
 
   const IDLE: Array<() => void> = [
@@ -120,6 +165,68 @@ function startEngine(el: HTMLElement): Engine {
       el.classList.add("is-spinning");
       later(() => el.classList.remove("is-spinning"), 750);
     },
+    // Jumps on the spot: a small hop, then a big one.
+    () =>
+      play([
+        ["air", "normal", 190, () => anim(hopper, up(22), { duration: 400 })],
+        ["fall", null, 210],
+        ["stand", null, 140, squash],
+        ["air", null, 230, () => anim(hopper, up(40), { duration: 520 })],
+        ["fall", null, 290],
+        ["stand", null, 0, squash],
+      ]),
+    // Header: a ball drops from the sky, he nods it away.
+    () =>
+      play([
+        ["stand", "normal", 520, () => anim(ball, [at(-0.7, -2.4), at(0.38, -0.92)], { duration: 520, easing: "cubic-bezier(0.5, 0, 1, 1)" })],
+        [
+          "air", "blink", 160, () => {
+            anim(hopper, up(10), { duration: 260 });
+            anim(ball, [at(0.38, -0.92), { ...at(-0.3, -2.1), offset: 0.5 }, at(-1.5, -1.5, 0)], { duration: 700, easing: "ease-out" });
+          },
+        ],
+        ["stand", "normal", 450],
+        ["wave", null, 220],
+        ["stand", null, 0],
+      ]),
+    // Bicycle kick: a backwards flip, the ball flies off at the top of it.
+    () =>
+      play([
+        ["run2", null, 220],
+        [
+          "air", "normal", 620, () => {
+            sprite.style.transformOrigin = "50% 55%";
+            anim(hopper, up(30), { duration: 620 });
+            anim(sprite, [{ transform: "rotate(0)" }, { transform: "rotate(-360deg)" }], { duration: 620, easing: "cubic-bezier(0.4, 0, 0.3, 1)" });
+            anim(ball, [at(0.4, -1.25), at(-2.6, -1.7, 0)], { duration: 380, delay: 280, easing: "ease-out" });
+          },
+        ],
+        ["fall", null, 120, () => (sprite.style.transformOrigin = "")],
+        ["stand", null, 0, squash],
+      ]),
+    // Goal celebration: runs off, slides back on his knees, confetti.
+    () => {
+      const dist = el.offsetWidth * 0.7;
+      let run: Animation;
+      play([
+        ["run1", null, 110, () => (run = anim(hopper, [{ translate: "0 0" }, { translate: `-${dist}px 0` }], { duration: 440, fill: "forwards" }))],
+        ["run2", null, 110],
+        ["run3", null, 110],
+        ["run2", null, 110],
+        [
+          "cheer", "normal", 700, () => {
+            run.cancel();
+            anims.delete(run);
+            anim(hopper, [{ translate: `-${dist}px 0` }, { translate: "0 0" }], { duration: 520, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" });
+            restart("is-dusting");
+            later(() => restart("is-confetti"), 380);
+          },
+        ],
+        ["cheer", "blink", 140],
+        ["cheer", "normal", 600],
+        ["stand", null, 0, squash],
+      ]);
+    },
   ];
 
   const scheduleIdle = () =>
@@ -130,9 +237,10 @@ function startEngine(el: HTMLElement): Engine {
 
   const scheduleBlink = () =>
     later(() => {
-      if (state === "idle" && !talking && head === "normal") {
+      const open = head;
+      if (state === "idle" && !talking && !busy && (open === "normal" || open === "lookL" || open === "lookR")) {
         frame(null, "blink");
-        later(() => head === "blink" && frame(null, "normal"), 130);
+        later(() => head === "blink" && frame(null, open), 130);
       }
       scheduleBlink();
     }, 2500 + Math.random() * 2500);
@@ -154,6 +262,8 @@ function startEngine(el: HTMLElement): Engine {
 
   // Resting spot: the stripe edge nearest to the feet, within a range that keeps
   // Ballzy clear of the header (top-right) or the screen edge (bottom-right).
+  // On wide screens the CSS spot puts the feet on the third stripe edge (288px)
+  // at the top of the page.
   let dy = 0;
   const restingDy = () => {
     const feet = el.getBoundingClientRect().bottom;
@@ -192,13 +302,7 @@ function startEngine(el: HTMLElement): Engine {
     moveTo(restingDy(), true);
     later(() => {
       frame("stand", "normal");
-      sprite.animate(
-        [{ transform: "scale(1.2, 0.78)" }, { transform: "scale(0.94, 1.06)", offset: 0.55 }, { transform: "none" }],
-        { duration: 300, easing: "ease-out" },
-      );
-      el.classList.remove("is-dusting");
-      void el.offsetWidth; // restart the dust animation
-      el.classList.add("is-dusting");
+      squash();
       lastActive = Date.now();
     }, 200);
   };
@@ -228,16 +332,40 @@ function startEngine(el: HTMLElement): Engine {
   };
   const onResize = () => state === "idle" && moveTo(restingDy(), false);
 
+  // Follows the cursor with his eyes (mouse and pen only, not while busy).
+  let pointerX: number | null = null;
+  let pending: number | undefined;
+  const look = () => {
+    pending = undefined;
+    if (state !== "idle" || talking || busy || !(head === "normal" || head === "lookL" || head === "lookR")) return;
+    const r = el.getBoundingClientRect();
+    const dx = pointerX === null ? 0 : pointerX - (r.left + r.width / 2);
+    frame(null, Math.abs(dx) < r.width * 0.6 ? "normal" : dx < 0 ? "lookL" : "lookR");
+  };
+  const onPointer = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
+    pointerX = e.clientX;
+    pending ??= later(look, 60);
+  };
+  const onLeave = () => {
+    pointerX = null;
+    pending ??= later(look, 60);
+  };
+
   moveTo(restingDy(), false);
   const offs: Array<() => void> = [];
   if (!reduce) {
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onResize);
     el.addEventListener("pointerenter", wake);
+    addEventListener("pointermove", onPointer, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
     offs.push(
       () => removeEventListener("scroll", onScroll),
       () => removeEventListener("resize", onResize),
       () => el.removeEventListener("pointerenter", wake),
+      () => removeEventListener("pointermove", onPointer),
+      () => document.documentElement.removeEventListener("pointerleave", onLeave),
     );
     scheduleIdle();
     scheduleBlink();
@@ -250,6 +378,11 @@ function startEngine(el: HTMLElement): Engine {
   let mouth: number | undefined;
   return {
     poke: wake,
+    cheer() {
+      if (reduce) return;
+      restart("is-confetti");
+      anim(hopper, up(14), { duration: 320 });
+    },
     talk(on) {
       if (reduce || on === talking) return;
       talking = on;
@@ -358,6 +491,7 @@ export function Ballzy({ lang }: { lang: Lang }) {
         aria-expanded={text !== null}
         onClick={() => {
           engine.current?.poke();
+          if (text === null) engine.current?.cheer();
           void next();
         }}
       >
@@ -368,6 +502,9 @@ export function Ballzy({ lang }: { lang: Lang }) {
           </span>
           <span className="ballzy__dust" aria-hidden="true">
             <i /> <i /> <i /> <i />
+          </span>
+          <span className="ballzy__confetti" aria-hidden="true">
+            <i /> <i /> <i /> <i /> <i /> <i /> <i /> <i />
           </span>
           <span className="ballzy__zzz" aria-hidden="true">
             <i>Z</i>

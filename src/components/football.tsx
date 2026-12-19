@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
+import { FEATURED, LEAGUES } from "@/lib/data/leagues";
 import type { CompetitionKind, KnockoutRound, League, Match, Result, StandingRow, Team, Tie } from "@/lib/data/types";
 import { formatDate, signed, t, teamName, type Lang } from "@/lib/i18n";
 import { CrestImage } from "./CrestImage";
@@ -58,10 +59,11 @@ export function LeagueCard({ league, top, lang }: { league: League; top: Standin
   );
 }
 
-export function LeagueChips({ leagues, current, lang }: { leagues: League[]; current: string; lang: Lang }) {
+/** Chips for the featured competitions; from the config, so they cost no requests. */
+export function LeagueChips({ current, lang }: { current: string; lang: Lang }) {
   return (
     <nav className="chips" aria-label={t(lang).nav.leagues}>
-      {leagues.map((l) => (
+      {FEATURED.map((l) => (
         <Link
           key={l.code}
           href={paths.league(lang, l.code)}
@@ -76,8 +78,50 @@ export function LeagueChips({ leagues, current, lang }: { leagues: League[]; cur
   );
 }
 
+/** The other UEFA top flights, by country (in the UI language). */
+export function MoreLeagues({ lang, current, collapsible = false }: { lang: Lang; current?: string; collapsible?: boolean }) {
+  const dict = t(lang).more;
+  const more = LEAGUES.filter((l) => l.more).sort((a, b) => a.country[lang].localeCompare(b.country[lang], lang));
+  const list = (
+    <ul className="more-leagues__grid">
+      {more.map((l) => (
+        <li key={l.code}>
+          <Link
+            href={paths.league(lang, l.code)}
+            className="more-leagues__link"
+            aria-current={l.code === current ? "page" : undefined}
+            prefetch={false}
+          >
+            <span className="chip__code label-s">{l.code}</span>
+            <span className="more-leagues__country">{l.country[lang]}</span>
+            <span className="body-s muted">{l.name}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+  if (!collapsible) {
+    return (
+      <section className="more-leagues" aria-labelledby="more-leagues-title">
+        <h2 id="more-leagues-title" className="heading-m">{dict.title}</h2>
+        <p className="body-s muted">{dict.note}</p>
+        {list}
+      </section>
+    );
+  }
+  return (
+    <details className="more-leagues more-leagues--details">
+      <summary className="label-m">
+        {dict.title} ({more.length})
+      </summary>
+      {list}
+    </details>
+  );
+}
+
 export function StandingsTable({ league, rows, lang }: { league: League; rows: StandingRow[]; lang: Lang }) {
   const c = t(lang).table;
+  if (rows.length === 0) return <p className="card notice body-s">{c.empty}</p>;
   // Some data sources have no recent-form data in their standings.
   const showForm = rows.some((r) => r.form.length > 0);
   return (

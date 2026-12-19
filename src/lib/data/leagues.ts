@@ -15,9 +15,13 @@ export interface LeagueConfig {
    * UEFA competitions use the fixed league-phase rules in zoneFor() instead.
    */
   zones?: { cl: number; el: number; rel: number };
+  /** One of the other UEFA top flights: loaded only on its own page (see MORE). */
+  more?: boolean;
   /** How the league is found in the real API: country and accepted league names. */
   api: {
     country: string;
+    /** Other spellings of the country to try when the first finds no leagues. */
+    countries?: string[];
     names: string[];
     id?: number;
     /** Greek display names keyed by the API's team name. */
@@ -279,7 +283,78 @@ export const LEAGUES: LeagueConfig[] = [
   },
 ];
 
+/**
+ * The other UEFA top flights (Liechtenstein has no league of its own). Not on
+ * the homepage cards and not prerendered: they cost API requests only when
+ * someone opens them, and refresh every 12 hours. No sample teams: in sample
+ * mode their tables are empty. No zones: qualification rules differ too much.
+ */
+const MORE: LeagueConfig[] = (
+  [
+    ["ALB", "Kategoria Superiore", "Αλβανία", "Albania", ["Albania"], ["Kategoria Superiore", "Abissnet Superiore", "Superiore"]],
+    ["AND", "Primera Divisió", "Ανδόρα", "Andorra", ["Andorra"], ["Primera Divisió", "Primera Divisio", "Lliga Nacional"]],
+    ["ARM", "Premier League", "Αρμενία", "Armenia", ["Armenia"], ["Premier League", "Armenian Premier League", "VBet Armenian Premier League"]],
+    ["AUT", "Bundesliga", "Αυστρία", "Austria", ["Austria"], ["Bundesliga", "Admiral Bundesliga"]],
+    ["AZE", "Premyer Liqa", "Αζερμπαϊτζάν", "Azerbaijan", ["Azerbaijan"], ["Premyer Liqa", "Premier League", "Misli Premyer Liqa"]],
+    ["BLR", "Vysheyshaya Liga", "Λευκορωσία", "Belarus", ["Belarus"], ["Vysheyshaya Liga", "Vysshaya Liga", "Premier League"]],
+    ["BIH", "Premijer Liga", "Βοσνία-Ερζεγοβίνη", "Bosnia and Herzegovina", ["Bosnia and Herzegovina", "Bosnia & Herzegovina", "Bosnia"], ["Premijer Liga", "Premier League", "Premijer Liga BiH", "WWin Liga BiH"]],
+    ["BUL", "Parva Liga", "Βουλγαρία", "Bulgaria", ["Bulgaria"], ["First League", "Parva Liga", "efbet Liga", "First Professional League"]],
+    ["CRO", "HNL", "Κροατία", "Croatia", ["Croatia"], ["HNL", "1. HNL", "Prva HNL", "SuperSport HNL"]],
+    ["CYP", "First Division", "Κύπρος", "Cyprus", ["Cyprus"], ["First Division", "1. Division", "Cyta Championship", "Cyprus League"]],
+    ["CZE", "Chance Liga", "Τσεχία", "Czechia", ["Czech Republic", "Czechia"], ["Chance Liga", "First League", "1. Liga", "Czech Liga", "Fortuna Liga"]],
+    ["DEN", "Superliga", "Δανία", "Denmark", ["Denmark"], ["Superliga", "Superligaen", "3F Superliga"]],
+    ["EST", "Meistriliiga", "Εσθονία", "Estonia", ["Estonia"], ["Meistriliiga", "Premium Liiga"]],
+    ["FRO", "Betri deildin", "Νήσοι Φερόες", "Faroe Islands", ["Faroe Islands", "Faroe-Islands"], ["Betri deildin", "Premier League", "Effodeildin", "Meistaradeildin"]],
+    ["FIN", "Veikkausliiga", "Φινλανδία", "Finland", ["Finland"], ["Veikkausliiga"]],
+    ["GEO", "Erovnuli Liga", "Γεωργία", "Georgia", ["Georgia"], ["Erovnuli Liga", "Crystalbet Erovnuli Liga"]],
+    ["GIB", "National League", "Γιβραλτάρ", "Gibraltar", ["Gibraltar"], ["National League", "Premier Division", "Gibraltar Football League"]],
+    ["HUN", "NB I", "Ουγγαρία", "Hungary", ["Hungary"], ["NB I", "NB I.", "OTP Bank Liga"]],
+    ["ISL", "Besta deild", "Ισλανδία", "Iceland", ["Iceland"], ["Besta deild karla", "Besta deild", "Úrvalsdeild"]],
+    ["ISR", "Ligat Ha'Al", "Ισραήλ", "Israel", ["Israel"], ["Ligat ha'Al", "Ligat Winner", "Premier League"]],
+    ["KAZ", "Premier League", "Καζακστάν", "Kazakhstan", ["Kazakhstan"], ["Premier League", "Premier Liga"]],
+    ["KOS", "Superliga", "Κόσοβο", "Kosovo", ["Kosovo"], ["Superliga", "Superleague", "Football Superleague of Kosovo"]],
+    ["LVA", "Virslīga", "Λετονία", "Latvia", ["Latvia"], ["Virslīga", "Virsliga", "Optibet Virsliga"]],
+    ["LTU", "A Lyga", "Λιθουανία", "Lithuania", ["Lithuania"], ["A Lyga", "TOPsport A Lyga"]],
+    ["LUX", "BGL Ligue", "Λουξεμβούργο", "Luxembourg", ["Luxembourg"], ["BGL Ligue", "National Division", "Division Nationale"]],
+    ["MLT", "Premier League", "Μάλτα", "Malta", ["Malta"], ["Premier League", "BOV Premier League"]],
+    ["MDA", "Super Liga", "Μολδαβία", "Moldova", ["Moldova"], ["Super Liga", "Liga", "Divizia Nationala"]],
+    ["MNE", "First League", "Μαυροβούνιο", "Montenegro", ["Montenegro"], ["First League", "Prva Liga", "1. CFL", "Meridianbet 1. CFL"]],
+    ["MKD", "Prva Liga", "Βόρεια Μακεδονία", "North Macedonia", ["North Macedonia", "Macedonia"], ["First League", "Prva Liga", "1. MFL", "Prva Makedonska Fudbalska Liga"]],
+    ["NIR", "Premiership", "Βόρεια Ιρλανδία", "Northern Ireland", ["Northern Ireland", "Northern-Ireland"], ["Premiership", "NIFL Premiership"]],
+    ["NOR", "Eliteserien", "Νορβηγία", "Norway", ["Norway"], ["Eliteserien"]],
+    ["POL", "Ekstraklasa", "Πολωνία", "Poland", ["Poland"], ["Ekstraklasa", "PKO BP Ekstraklasa"]],
+    ["IRL", "Premier Division", "Ιρλανδία", "Ireland", ["Ireland", "Republic of Ireland"], ["Premier Division", "League of Ireland Premier Division"]],
+    ["ROU", "SuperLiga", "Ρουμανία", "Romania", ["Romania"], ["Liga I", "SuperLiga", "Liga 1"]],
+    ["RUS", "Premier League", "Ρωσία", "Russia", ["Russia"], ["Premier League", "Premier Liga", "Russian Premier League"]],
+    ["SMR", "Campionato Sammarinese", "Άγιος Μαρίνος", "San Marino", ["San Marino"], ["Campionato Sammarinese", "Campionato"]],
+    ["SCO", "Premiership", "Σκωτία", "Scotland", ["Scotland"], ["Premiership", "Scottish Premiership"]],
+    ["SRB", "Super Liga", "Σερβία", "Serbia", ["Serbia"], ["Super Liga", "SuperLiga", "Mozzart Bet Super Liga"]],
+    ["SVK", "Niké liga", "Σλοβακία", "Slovakia", ["Slovakia"], ["Niké liga", "Nike liga", "Super Liga", "Fortuna liga"]],
+    ["SVN", "PrvaLiga", "Σλοβενία", "Slovenia", ["Slovenia"], ["PrvaLiga", "Prva Liga", "1. SNL"]],
+    ["SWE", "Allsvenskan", "Σουηδία", "Sweden", ["Sweden"], ["Allsvenskan"]],
+    ["SUI", "Super League", "Ελβετία", "Switzerland", ["Switzerland"], ["Super League", "Credit Suisse Super League"]],
+    ["UKR", "Premier League", "Ουκρανία", "Ukraine", ["Ukraine"], ["Premier League", "Premier Liha", "UPL"]],
+    ["WAL", "Cymru Premier", "Ουαλία", "Wales", ["Wales"], ["Cymru Premier", "JD Cymru Premier", "Premier League"]],
+  ] as const
+).map(([code, name, el, en, countries, names]): LeagueConfig => ({
+  code,
+  kind: "league",
+  more: true,
+  uefaRank: null,
+  name,
+  country: { el, en },
+  played: 0,
+  api: { country: countries[0], countries: [...countries], names: [...names] },
+  teams: [],
+}));
+
+/** The 10 top leagues and the 3 UEFA competitions: homepage cards and prerendered pages. */
+export const FEATURED = LEAGUES.filter((l) => !l.more);
+/** Every competition, the other top flights sorted by country. */
+LEAGUES.push(...MORE.sort((a, b) => a.country.en.localeCompare(b.country.en)));
+
 export const LEAGUE_CODES = LEAGUES.map((l) => l.code);
+export const FEATURED_CODES = FEATURED.map((l) => l.code);
 
 export function isLeagueCode(value: string): value is LeagueCode {
   return (LEAGUE_CODES as string[]).includes(value);
@@ -293,7 +368,8 @@ export function zoneFor(config: LeagueConfig, position: number, total: number): 
     if (position <= 24) return "PO";
     return "OUT";
   }
-  const { cl, el, rel } = config.zones!;
+  if (!config.zones) return null;
+  const { cl, el, rel } = config.zones;
   if (position <= cl) return "CL";
   if (position <= cl + el) return "EL";
   if (position > total - rel) return "REL";

@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { KnockoutBracket, LeagueChips, StandingsTable, ZoneLegend } from "@/components/football";
+import { KnockoutBracket, LeagueChips, MoreLeagues, StandingsTable, ZoneLegend } from "@/components/football";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
-import { LEAGUE_CODES, data, isLeagueCode } from "@/lib/data";
-import { getKnockout, getLeague, getLeagues, getStandings } from "@/lib/data/queries";
+import { FEATURED_CODES, data, isLeagueCode } from "@/lib/data";
+import { getKnockout, getLeague, getStandings } from "@/lib/data/queries";
 import { isLang, t } from "@/lib/i18n";
 import { paths } from "@/lib/paths";
 
-// Every league page is prerendered (all codes × both languages), so there is
-// nothing to stream: let navigation wait for the full page instead of a shell.
+// The featured league pages are prerendered (both languages) and the other top
+// flights render once per cache period, so there is nothing worth streaming:
+// let navigation wait for the full page instead of a shell.
 export const instant = false;
 
 export function generateStaticParams() {
-  return LEAGUE_CODES.map((code) => ({ code: code.toLowerCase() }));
+  // The other top flights render on first visit: prerendering them would cost
+  // ~44 API requests per build.
+  return FEATURED_CODES.map((code) => ({ code: code.toLowerCase() }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/league/[code]">): Promise<Metadata> {
@@ -28,9 +31,8 @@ export default async function LeaguePage({ params }: PageProps<"/[lang]/league/[
   const { lang, code } = await params;
   const upper = code.toUpperCase();
   if (!isLang(lang) || !isLeagueCode(upper)) notFound();
-  const [league, leagues, rows, knockout] = await Promise.all([
+  const [league, rows, knockout] = await Promise.all([
     getLeague(upper),
-    getLeagues(),
     getStandings(upper),
     getKnockout(upper),
   ]);
@@ -49,10 +51,12 @@ export default async function LeaguePage({ params }: PageProps<"/[lang]/league/[
           </nav>
           <h1 className="display-xl">{league.name}</h1>
           <p className="muted" style={{ margin: 0 }}>
-            {league.country[lang]} · {dict.matchday} {league.matchday} · {dict.season} {league.season}
+            {league.country[lang]}
+            {league.matchday > 0 && ` · ${dict.matchday} ${league.matchday}`} · {dict.season} {league.season}
           </p>
         </div>
-        <LeagueChips leagues={leagues} current={league.code} lang={lang} />
+        <LeagueChips current={league.code} lang={lang} />
+        <MoreLeagues lang={lang} current={league.code} collapsible />
         {league.sample && data.source !== "sample" && (
           <p className="notice body-s" role="status">
             {dict.sampleNotice}
@@ -60,7 +64,7 @@ export default async function LeaguePage({ params }: PageProps<"/[lang]/league/[
         )}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <StandingsTable league={league} rows={rows} lang={lang} />
-          <ZoneLegend lang={lang} kind={league.kind} />
+          {rows.some((r) => r.zone) && <ZoneLegend lang={lang} kind={league.kind} />}
           <p className="body-s muted" style={{ margin: 0 }}>
             {dict.table.legend}
           </p>
