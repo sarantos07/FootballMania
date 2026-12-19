@@ -3,6 +3,7 @@ import { Manrope, Sofia_Sans_Condensed } from "next/font/google";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import "lenis/dist/lenis.css";
+import { Ballzy } from "@/components/ballzy/Ballzy";
 import { Effects } from "@/components/Effects";
 import { LANGS, isLang, t } from "@/lib/i18n";
 import "../globals.css";
@@ -41,6 +42,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       </head>
       <body>
         <ViewTransition>{children}</ViewTransition>
+        <Ballzy lang={lang} />
         <Effects />
       </body>
     </html>

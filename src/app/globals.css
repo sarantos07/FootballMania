@@ -66,7 +66,8 @@ body {
   margin: 0;
   min-height: 100vh;
   /* faint mowed-grass stripes */
-  background: repeating-linear-gradient(180deg, var(--pitch) 0 96px, var(--pitch-stripe) 96px 192px) fixed;
+  background: repeating-linear-gradient(180deg, var(--pitch) 0 96px, var(--pitch-stripe) 96px 192px);
+  /* Not fixed: the stripes scroll with the page, and Ballzy hops across them (src/components/ballzy). */
   color: var(--color-text);
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 15px;
@@ -1192,4 +1193,242 @@ html.motion .hero-title__word--accent .hero-title__letter {
   .ticker__track {
     animation: none;
   }
+}
+
+/* ---------- Ballzy, the mascot (src/components/ballzy). 24×24 pixel sprite. */
+.ballzy {
+  --bz: 48px;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  width: var(--bz);
+  height: var(--bz);
+}
+@media (min-width: 1340px) {
+  .ballzy {
+    --bz: 72px;
+    right: 28px;
+    bottom: auto;
+    top: calc(var(--header-h) + 24px);
+    transition: top 200ms ease;
+  }
+}
+.ballzy__hit {
+  all: unset;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.ballzy__hit:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 6px;
+}
+.ballzy__mover,
+.ballzy__hop {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ballzy__sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35));
+}
+html.motion .ballzy:not(.is-air, .is-sleeping) .ballzy__sprite {
+  animation: bz-breathe 1.8s ease-in-out infinite;
+}
+@keyframes bz-breathe {
+  50% {
+    transform: scale(1.025, 0.975);
+  }
+}
+.ballzy__head {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ballzy.is-spinning .ballzy__head {
+  animation: bz-spin 700ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+@keyframes bz-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Keepy-uppy ball */
+.ballzy__ball {
+  position: absolute;
+  left: 4%;
+  bottom: 8%;
+  width: calc(var(--bz) / 6);
+  height: calc(var(--bz) / 6);
+  box-sizing: border-box;
+  border: 2px solid #141414;
+  background: linear-gradient(#141414, #141414) center / 40% 40% no-repeat, #f6f2e6;
+  opacity: 0;
+}
+.ballzy.is-juggling .ballzy__ball {
+  opacity: 1;
+  animation: bz-juggle 600ms cubic-bezier(0.3, 0, 0.7, 1) 3;
+}
+@keyframes bz-juggle {
+  50% {
+    transform: translateY(calc(var(--bz) * -0.55));
+  }
+}
+
+/* Landing dust */
+.ballzy__dust {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+}
+.ballzy__dust i {
+  position: absolute;
+  width: calc(var(--bz) / 12);
+  height: calc(var(--bz) / 12);
+  background: #b4bea5;
+  opacity: 0;
+}
+.ballzy.is-dusting .ballzy__dust i {
+  animation: bz-dust 420ms steps(4) both;
+}
+.ballzy__dust i:nth-child(1) { --dx: -26px; --dy: -6px; }
+.ballzy__dust i:nth-child(2) { --dx: -14px; --dy: -12px; }
+.ballzy__dust i:nth-child(3) { --dx: 14px; --dy: -12px; }
+.ballzy__dust i:nth-child(4) { --dx: 26px; --dy: -6px; }
+@keyframes bz-dust {
+  from {
+    opacity: 0.9;
+    transform: translate(0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* Zzz */
+.ballzy__zzz {
+  position: absolute;
+  right: -6px;
+  top: 10%;
+}
+.ballzy__zzz i {
+  position: absolute;
+  font: 800 16px/1 var(--font-display), sans-serif;
+  font-style: normal;
+  color: var(--lime);
+  opacity: 0;
+}
+.ballzy.is-sleeping .ballzy__zzz i {
+  animation: bz-zzz 2.4s steps(6) infinite;
+}
+.ballzy__zzz i:nth-child(2) { animation-delay: 0.8s !important; font-size: 13px; }
+.ballzy__zzz i:nth-child(3) { animation-delay: 1.6s !important; font-size: 11px; }
+@keyframes bz-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12px, -30px);
+  }
+}
+
+/* Speech bubble: square, hard pixel shadow */
+.ballzy__bubble {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  width: min(300px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: #fbf7ee;
+  color: #2b2622;
+  border: 3px solid #141414;
+  box-shadow: 5px 5px 0 #141414;
+  transform-origin: 100% 100%;
+}
+@media (min-width: 1340px) {
+  .ballzy__bubble {
+    bottom: auto;
+    top: 0;
+    right: calc(100% + 18px);
+    transform-origin: 100% 0;
+  }
+}
+html.motion .ballzy__bubble {
+  animation: bz-pop 200ms steps(4) both;
+}
+@keyframes bz-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+.ballzy__name {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 7px;
+  background: #141414;
+  color: var(--lime);
+  font: 800 12px/1.2 var(--font-display), sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ballzy__text {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: default;
+}
+.ballzy__ghost {
+  visibility: hidden;
+}
+.ballzy__text.is-typing .ballzy__ghost::before {
+  content: "▌";
+  visibility: visible;
+  color: #ff8a1f;
+}
+.ballzy__actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ballzy__more,
+.ballzy__close {
+  border: 0;
+  cursor: pointer;
+  font: 800 13px/1 var(--font-display), sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #141414;
+  color: var(--lime);
+}
+.ballzy__more {
+  padding: 8px 12px;
+  box-shadow: 3px 3px 0 #ff8a1f;
+}
+.ballzy__close {
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  background: transparent;
+  color: #2b2622;
+}
+.ballzy__more:active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 #ff8a1f;
 }

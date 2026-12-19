@@ -74,6 +74,7 @@ const el = {
   footerLive: "Δεδομένα: Highlightly · footballmania © 2026",
   sampleNotice: "Τα ζωντανά δεδομένα δεν είναι διαθέσιμα αυτή τη στιγμή · εμφανίζονται ενδεικτικά δεδομένα.",
   notFound: { title: "Η σελίδα δεν βρέθηκε", back: "Πίσω στην επισκόπηση" },
+  ballzy: { label: "Ballzy: πάτα για ένα fun fact", more: "Κι άλλο ▸", close: "Κλείσιμο" },
   matchesUnavailable: "Οι αγώνες της ομάδας δεν είναι διαθέσιμοι αυτή τη στιγμή. Η βαθμολογία είναι κανονικά ενημερωμένη.",
 };
 
@@ -149,6 +150,7 @@ const en: Dictionary = {
   footerLive: "Data: Highlightly · footballmania © 2026",
   sampleNotice: "Live data is unavailable right now · showing sample data.",
   notFound: { title: "Page not found", back: "Back to overview" },
+  ballzy: { label: "Ballzy: tap for a fun fact", more: "Another ▸", close: "Close" },
   matchesUnavailable: "The team's matches are unavailable right now. The standings are up to date.",
 };
 
