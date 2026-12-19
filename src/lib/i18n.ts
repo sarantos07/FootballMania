@@ -8,13 +8,14 @@ export function isLang(value: string): value is Lang {
 
 const el = {
   meta: {
-    title: "footballmania — Οι 10 κορυφαίες λίγκες της Ευρώπης",
-    description: "Βαθμολογίες των 10 κορυφαίων πρωταθλημάτων της UEFA και του Champions, Europa και Conference League σε μια ματιά.",
+    title: "footballmania — European Leagues",
+    description: "Βαθμολογίες των κορυφαίων ευρωπαϊκών πρωταθλημάτων και του Champions, Europa και Conference League σε μια ματιά.",
   },
   nav: { overview: "Επισκόπηση", leagues: "Πρωταθλήματα", language: "Γλώσσα" },
   overview: {
-    title: "Οι 10 κορυφαίες λίγκες της Ευρώπης",
-    subtitle: "Βαθμολογίες σε μια ματιά · 10 πρωταθλήματα και Champions, Europa, Conference League · Σεζόν",
+    title: "European Leagues",
+    subtitle: "Βαθμολογίες σε μια ματιά · Πρωταθλήματα και Champions, Europa, Conference League · Σεζόν",
+    leaders: "Πρωτοπόροι",
     fullTable: "Πλήρης βαθμολογία",
   },
   updated: "Ενημέρωση",
@@ -80,13 +81,14 @@ export type Dictionary = typeof el;
 
 const en: Dictionary = {
   meta: {
-    title: "footballmania — Europe's top 10 leagues",
-    description: "Standings for UEFA's top 10 leagues and the Champions, Europa and Conference League at a glance.",
+    title: "footballmania — European Leagues",
+    description: "Standings for Europe's top leagues and the Champions, Europa and Conference League at a glance.",
   },
   nav: { overview: "Overview", leagues: "Leagues", language: "Language" },
   overview: {
-    title: "Europe's top 10 leagues",
-    subtitle: "Standings at a glance · 10 leagues plus the Champions, Europa and Conference League · Season",
+    title: "European Leagues",
+    subtitle: "Standings at a glance · Top leagues plus the Champions, Europa and Conference League · Season",
+    leaders: "Leaders",
     fullTable: "Full table",
   },
   updated: "Updated",

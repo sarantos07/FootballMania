@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { LeagueCard } from "@/components/football";
+import { HeroTitle, LeaderTicker } from "@/components/Hero";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { getLeagues, getStandings } from "@/lib/data/queries";
 import { formatDate, isLang, t } from "@/lib/i18n";
@@ -17,7 +18,7 @@ export default async function OverviewPage({ params }: PageProps<"/[lang]">) {
       <SiteHeader lang={lang} current="overview" />
       <main className="container">
         <div className="page-head">
-          <h1 className="display-xl">{dict.overview.title}</h1>
+          <HeroTitle text={dict.overview.title} />
           <div className="page-head__meta">
             <p className="muted" style={{ margin: 0 }}>
               {dict.overview.subtitle} {leagues[0]?.season}
@@ -28,6 +29,7 @@ export default async function OverviewPage({ params }: PageProps<"/[lang]">) {
               </span>
             )}
           </div>
+          <LeaderTicker leagues={leagues} tables={tables} lang={lang} />
         </div>
         <div className="league-grid">
           {leagues.map((league, i) => (
