@@ -1649,6 +1649,38 @@ body {
 .pitch-goal--bottom {
   position: relative; /* over the bottom goal line */
 }
+/* Corner arcs and flags, anchored on the corner pixel of the border
+   (the border sits outside the padding box, so the corner is at -px). */
+.corner-arc {
+  position: absolute;
+  width: calc(8 * var(--px));
+  height: calc(8 * var(--px));
+  fill: var(--line);
+}
+.corner-arc--tl, .corner-arc--tr { top: calc(-1 * var(--px)); }
+.corner-arc--bl, .corner-arc--br { bottom: calc(-1 * var(--px)); scale: 1 -1; }
+.corner-arc--tl, .corner-arc--bl { left: calc(-1 * var(--px)); }
+.corner-arc--tr, .corner-arc--br { right: calc(-1 * var(--px)); }
+.corner-arc--tr { scale: -1 1; }
+.corner-arc--br { scale: -1 -1; }
+.corner-flag {
+  position: absolute;
+  width: calc(13 * var(--px));
+  height: calc(24 * var(--px));
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+/* The pole's middle column stands on the corner pixel. */
+.corner-flag--tl, .corner-flag--tr { top: calc(-24 * var(--px)); }
+.corner-flag--bl, .corner-flag--br { bottom: calc(-1 * var(--px)); }
+.corner-flag--tl, .corner-flag--bl { left: calc(-2 * var(--px)); }
+.corner-flag--tr, .corner-flag--br { right: calc(-2 * var(--px)); scale: -1 1; }
+.corner-flag__f2 { opacity: 0; }
+html.motion .corner-flag__f1 { animation: flag-wave 0.9s linear infinite; }
+html.motion .corner-flag__f2 { animation: flag-wave 0.9s linear -0.45s infinite; }
+@keyframes flag-wave {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
 @media (min-width: 1340px) {
   /* Between the stand and the content. */
   :root {
