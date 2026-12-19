@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import type { CompetitionKind, KnockoutRound, League, Match, Result, StandingRow, Team, Tie } from "@/lib/data/types";
 import { formatDate, signed, t, teamName, type Lang } from "@/lib/i18n";
 import { CrestImage } from "./CrestImage";
@@ -109,7 +110,10 @@ export function StandingsTable({ league, rows, lang }: { league: League; rows: S
               <td className="col-pos">{r.position}</td>
               <td className="col-team">
                 <Link href={paths.team(lang, league.code, r.team.slug)} className="team-link" prefetch={false}>
-                  <Crest team={r.team} />
+                  {/* Morphs into the big crest on the team page (when that page renders without a loading state). */}
+                  <ViewTransition name={`crest-${r.team.slug}`} share="morph" default="none">
+                    <Crest team={r.team} />
+                  </ViewTransition>
                   <span className="team-link__name">{teamName(r.team, lang)}</span>
                 </Link>
               </td>

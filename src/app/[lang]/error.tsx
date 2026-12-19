@@ -39,7 +39,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
         <button type="button" className="cta label-m" onClick={() => retry()}>
           {text.retry}
         </button>
-        <Link href={`/${lang}`} className="label-m muted">
+        <Link href={`/${lang}`} className="label-m muted magnetic">
           {text.back}
         </Link>
       </div>

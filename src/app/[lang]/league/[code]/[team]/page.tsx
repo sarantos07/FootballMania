@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import { Crest, FormDots, MatchList, PlacesCard, type ListedMatch, type Place } from "@/components/football";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { LEAGUE_CODES, data, isLeagueCode } from "@/lib/data";
@@ -89,7 +90,9 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/league/[co
             <span aria-current="page">{name}</span>
           </nav>
           <div className="identity">
-            <Crest team={row.team} size="l" />
+            <ViewTransition name={`crest-${row.team.slug}`} share="morph" default="none">
+              <Crest team={row.team} size="l" />
+            </ViewTransition>
             <div>
               <h1 className="display-xl">{name}</h1>
               <p className="muted" style={{ margin: 0 }}>
@@ -120,7 +123,9 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/league/[co
           {tiles.map(([label, value]) => (
             <div key={label} className="card stat-tile">
               <span className="label-s muted">{label}</span>
-              <span className="display-l">{value}</span>
+              <span className="display-l" data-count={value}>
+                {value}
+              </span>
             </div>
           ))}
 
