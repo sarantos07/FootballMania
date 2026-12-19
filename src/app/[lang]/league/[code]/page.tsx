@@ -8,6 +8,10 @@ import { getKnockout, getLeague, getLeagues, getStandings } from "@/lib/data/que
 import { isLang, t } from "@/lib/i18n";
 import { paths } from "@/lib/paths";
 
+// Every league page is prerendered (all codes × both languages), so there is
+// nothing to stream: let navigation wait for the full page instead of a shell.
+export const instant = false;
+
 export function generateStaticParams() {
   return LEAGUE_CODES.map((code) => ({ code: code.toLowerCase() }));
 }
