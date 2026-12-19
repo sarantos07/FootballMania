@@ -3,7 +3,7 @@ import type { League, StandingRow } from "@/lib/data/types";
 import { type Lang, t, teamName } from "@/lib/i18n";
 import { paths } from "@/lib/paths";
 
-/** "European Leagues": letters drop in one by one, then the last word is painted lime letter by letter. */
+/** "European Leagues": the last word is painted lime letter by letter; letters shake on hover (globals.css). */
 export function HeroTitle({ text }: { text: string }) {
   const words = text.split(" ");
   let i = 0;

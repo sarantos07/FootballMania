@@ -1079,28 +1079,33 @@ html.motion :is(.card, .standings tbody tr, .form-dot) {
 .hero-title__word--accent .hero-title__letter {
   color: var(--lime);
 }
-html.motion .hero-title__letter {
-  animation: letter-drop 700ms cubic-bezier(0.25, 1.6, 0.45, 1) both;
-  animation-delay: calc(var(--i) * 45ms);
-}
+/* No entrance drop: the letters only shake while the pointer is on the title. */
 html.motion .hero-title__word--accent .hero-title__letter {
-  animation:
-    letter-drop 700ms cubic-bezier(0.25, 1.6, 0.45, 1) both,
-    letter-paint 360ms ease-out both;
-  animation-delay: calc(var(--i) * 45ms), calc(700ms + var(--i) * 70ms);
+  animation: letter-paint 360ms ease-out both;
+  animation-delay: calc(200ms + var(--i) * 70ms);
 }
 @media (hover: hover) {
-  html.motion .hero-title .hero-title__letter:hover {
-    animation: hop 520ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  html.motion .hero-title:hover .hero-title__letter {
+    animation: letter-shake 240ms linear infinite;
+    animation-delay: calc(var(--i) * -37ms); /* each letter out of phase */
   }
 }
-@keyframes letter-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-0.7em) rotate(-8deg);
+@keyframes letter-shake {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
   }
-  50% {
-    opacity: 1;
+  20% {
+    transform: translate(-3px, 2px) rotate(-4deg);
+  }
+  40% {
+    transform: translate(3px, -2px) rotate(3deg);
+  }
+  60% {
+    transform: translate(-2px, -3px) rotate(-3deg);
+  }
+  80% {
+    transform: translate(2px, 3px) rotate(4deg);
   }
 }
 @keyframes letter-paint {
