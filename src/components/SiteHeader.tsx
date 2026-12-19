@@ -3,6 +3,7 @@ import { data } from "@/lib/data";
 import { t, type Lang } from "@/lib/i18n";
 import { paths } from "@/lib/paths";
 import { LangToggle } from "./LangToggle";
+import { Goal } from "./pitch/Goal";
 
 export function Logo({ lang }: { lang: Lang }) {
   return (
@@ -37,5 +38,10 @@ export function SiteHeader({ lang, current }: { lang: Lang; current: "overview" 
 export function SiteFooter({ lang }: { lang: Lang }) {
   const dict = t(lang);
   const live = data.source === "highlightly";
-  return <footer className="site-footer body-s muted">{live ? dict.footerLive : dict.footer}</footer>;
+  return (
+    <>
+      <Goal side="bottom" />
+      <footer className="site-footer body-s muted">{live ? dict.footerLive : dict.footer}</footer>
+    </>
+  );
 }

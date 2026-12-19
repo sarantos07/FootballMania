@@ -178,8 +178,9 @@ main.container {
   display: flex;
   flex-direction: column;
   gap: var(--space-32);
-  padding-top: var(--space-48);
-  padding-bottom: var(--space-64);
+  /* Room for the top goal, whose posts stand on the stripe edge at 192px. */
+  padding-top: calc(192px + var(--space-24) - 72px);
+  padding-bottom: var(--space-32);
 }
 .page-head {
   display: flex;
@@ -802,8 +803,8 @@ button.cta {
     margin-left: auto;
   }
   main.container {
-    padding-top: var(--space-24);
-    padding-bottom: var(--space-48);
+    padding-top: calc(192px + var(--space-16) - 60px);
+    padding-bottom: var(--space-24);
     gap: var(--space-24);
   }
   .display-xl {
@@ -1553,5 +1554,49 @@ html.motion .ballzy__bubble {
   }
   .more-leagues__link .chip__code {
     grid-row: auto;
+  }
+}
+
+/* ---------- Pitch furniture: goals (Goal.tsx) and the stand (Stand.tsx) */
+body {
+  position: relative;
+}
+.pitch-goal {
+  --px: 3px;
+  display: block;
+  width: calc(108 * var(--px));
+  height: calc(30 * var(--px));
+  pointer-events: none;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35));
+}
+.pitch-goal--top {
+  position: absolute;
+  z-index: 0;
+  top: calc(192px - 30 * var(--px));
+  left: 50%;
+  translate: -50% 0;
+}
+.pitch-goal--bottom {
+  margin: 0 auto;
+}
+.pitch-stand {
+  display: none;
+}
+@media (min-width: 1340px) {
+  .pitch-stand {
+    display: block;
+    position: fixed;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    width: 104px;
+    height: 100vh;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+}
+@media (max-width: 720px) {
+  .pitch-goal {
+    --px: 2px;
   }
 }

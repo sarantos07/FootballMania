@@ -5,6 +5,8 @@ import { ViewTransition } from "react";
 import "lenis/dist/lenis.css";
 import { Ballzy } from "@/components/ballzy/Ballzy";
 import { Effects } from "@/components/Effects";
+import { Goal } from "@/components/pitch/Goal";
+import { Stand } from "@/components/pitch/Stand";
 import { LANGS, isLang, t } from "@/lib/i18n";
 import "../globals.css";
 
@@ -41,6 +43,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         />
       </head>
       <body>
+        <Goal side="top" />
+        <Stand />
         <ViewTransition>{children}</ViewTransition>
         <Ballzy lang={lang} />
         <Effects />
