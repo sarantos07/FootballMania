@@ -68,9 +68,9 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/league/[co
     ),
   ].sort((a, b) => `${a.date} ${a.kickoff}`.localeCompare(`${b.date} ${b.kickoff}`));
   const mixed = others.some((o) => o.detail?.upcoming.length);
+  // Position is in the hero box, so it is not repeated as a tile.
   const tiles: Array<[string, string]> = [
     [dict.team.points, String(row.points)],
-    [dict.team.positionLabel, lang === "el" ? `${row.position}η` : `#${row.position}`],
     [dict.team.goalsFor, String(row.goalsFor)],
     [dict.team.goalsAgainst, String(row.goalsAgainst)],
     [dict.team.goalDiff, signed(row.goalDifference)],
@@ -110,30 +110,25 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/league/[co
           </p>
         )}
 
-        <PlacesCard domestic={domestic} european={european} lang={lang} />
+        <div className="bento">
+          <section className="card panel bento__hero">
+            <PlacesCard domestic={domestic} european={european} lang={lang} />
+            <h2 className="heading-s">{dict.team.form}</h2>
+            <FormDots form={row.form} lang={lang} large />
+          </section>
 
-        <section className="stat-tiles" aria-label={dict.team.points}>
           {tiles.map(([label, value]) => (
             <div key={label} className="card stat-tile">
               <span className="label-s muted">{label}</span>
               <span className="display-l">{value}</span>
             </div>
           ))}
-        </section>
 
-        <div className="team-columns">
-          <div className="team-column">
-            <section className="card panel">
-              <h2 className="heading-s">{dict.team.form}</h2>
-              <FormDots form={row.form} lang={lang} large />
-            </section>
-            <section className="card panel">
-              <h2 className="heading-s">{dict.team.recent}</h2>
-              <MatchList matches={recent} teamSlug={row.team.slug} league={league} lang={lang} showResult />
-            </section>
-          </div>
-          <div className="team-column">
-            <section className="card panel">
+          <section className="card panel bento__tall">
+            <h2 className="heading-s">{dict.team.recent}</h2>
+            <MatchList matches={recent} teamSlug={row.team.slug} league={league} lang={lang} showResult />
+          </section>
+          <section className="card panel bento__wide">
               <h2 className="heading-s">{dict.team.upcoming}</h2>
               {allUpcoming.length ? (
                 <MatchList
@@ -147,8 +142,8 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/league/[co
               ) : (
                 <p className="body-s muted">{dict.team.noUpcoming}</p>
               )}
-            </section>
-            <section className="card panel">
+          </section>
+          <section className="card panel bento__wide">
               <h2 className="heading-s">{dict.team.homeAway}</h2>
               <table className="split-table">
                 <thead className="label-s">
@@ -183,8 +178,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/league/[co
                   </tr>
                 </tbody>
               </table>
-            </section>
-          </div>
+          </section>
         </div>
       </main>
       <SiteFooter lang={lang} />

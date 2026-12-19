@@ -9,9 +9,10 @@ export default function Loading() {
           <div className="skeleton" style={{ width: 260, height: 44 }} />
         </div>
       </div>
-      <div className="stat-tiles">
-        {Array.from({ length: 5 }, (_, i) => (
-          <div key={i} className="skeleton" style={{ height: 88, borderRadius: 12 }} />
+      <div className="bento">
+        <div className="skeleton bento__hero" style={{ minHeight: 200, borderRadius: 20 }} />
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="skeleton" style={{ height: 92, borderRadius: 20 }} />
         ))}
       </div>
     </main>

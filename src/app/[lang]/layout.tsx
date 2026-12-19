@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Literata, Playfair_Display } from "next/font/google";
+import { Manrope, Sofia_Sans_Condensed } from "next/font/google";
 import { notFound } from "next/navigation";
 import { LANGS, isLang, t } from "@/lib/i18n";
 import "../globals.css";
 
-const sans = Inter({ variable: "--font-sans", subsets: ["latin", "latin-ext", "greek"] });
-const serif = Literata({ variable: "--font-serif", subsets: ["latin", "latin-ext", "greek"], weight: ["500"] });
-const logo = Playfair_Display({ variable: "--font-logo", subsets: ["latin"], weight: ["400"] });
+const sans = Manrope({ variable: "--font-sans", subsets: ["latin", "latin-ext", "greek"] });
+const display = Sofia_Sans_Condensed({ variable: "--font-display", subsets: ["latin", "latin-ext", "greek"] });
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -27,7 +26,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   return (
-    <html lang={lang} className={`${sans.variable} ${serif.variable} ${logo.variable}`}>
+    <html lang={lang} className={`${sans.variable} ${display.variable}`}>
       <body>{children}</body>
     </html>
   );

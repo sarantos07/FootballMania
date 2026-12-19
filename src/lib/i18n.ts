@@ -47,7 +47,6 @@ const el = {
   team: {
     position: (n: number) => `${n}η θέση`,
     points: "Βαθμοί",
-    positionLabel: "Θέση",
     goalsFor: "Γκολ υπέρ",
     goalsAgainst: "Γκολ κατά",
     goalDiff: "Διαφορά",
@@ -122,7 +121,6 @@ const en: Dictionary = {
       return `${n}${s} place`;
     },
     points: "Points",
-    positionLabel: "Position",
     goalsFor: "Goals for",
     goalsAgainst: "Goals against",
     goalDiff: "Difference",
