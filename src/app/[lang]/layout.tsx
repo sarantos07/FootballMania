@@ -47,7 +47,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <Goal side="top" />
         <AdBoards />
         <Stand />
-        <ViewTransition>{children}</ViewTransition>
+        <ViewTransition name="page">{children}</ViewTransition>
         <Ballzy lang={lang} />
         <Effects />
       </body>

@@ -70,11 +70,22 @@ export function sameTeam(a: Team, b: Team): boolean {
   return a.slug === b.slug;
 }
 
+/**
+ * Looser than sameTeam, for the search list only: names alone, whatever the
+ * source (even sample data).
+ */
+export function sameClubName(a: Team, b: Team): boolean {
+  if (a.nameEl && a.nameEl === b.nameEl) return true;
+  const names = (t: Team) => [t.name, ...(t.aliases ?? [])].map(looseName).filter((n) => n !== "");
+  const bs = names(b);
+  return names(a).some((n) => bs.includes(n));
+}
+
 /** A club name without accents and common affixes (FC, CF, AC, ...). */
 function looseName(name: string): string {
   return slugify(name)
     .split("-")
-    .filter((w) => !["fc", "cf", "afc", "ac", "as", "sc", "ssc", "cd", "sl", "fk", "sk", "pae", "sfp", "club", "de", "1907", "1909", "1913"].includes(w))
+    .filter((w) => !["fc", "cf", "afc", "ac", "as", "sc", "ssc", "cd", "sl", "fk", "sk", "pae", "sfp", "club", "de", "kv", "nk", "hnk", "gnk", "1907", "1909", "1913"].includes(w))
     .join("-");
 }
 

@@ -30,7 +30,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
   }, [error]);
 
   return (
-    <main className="container" style={{ paddingTop: 96, gap: 16, display: "flex", flexDirection: "column" }}>
+    <main className="container container--bare" style={{ gap: 16 }}>
       <h1 className="display-l">{text.title}</h1>
       <p className="muted" style={{ margin: 0, maxWidth: 560 }}>
         {text.body}
