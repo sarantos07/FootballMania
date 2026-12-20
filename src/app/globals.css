@@ -856,6 +856,23 @@ button.cta {
 .bento__wide {
   grid-column: span 2;
 }
+.bento__full {
+  grid-column: 1 / -1;
+}
+.analysis__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+.analysis__row p {
+  margin: 0;
+}
+.analysis__text {
+  margin: 0;
+  max-width: 72ch;
+  line-height: 1.6;
+}
 .stat-tile {
   padding: var(--space-16) 20px;
   display: flex;
@@ -1732,6 +1749,127 @@ html.motion .ballzy__bubble {
 .ballzy__more:active {
   translate: 2px 2px;
   box-shadow: 1px 1px 0 #ff8a1f;
+}
+.ballzy__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ballzy__more:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Ballzy's chat (Gemini agent): a bigger bubble with the conversation */
+.ballzy-chat {
+  width: min(360px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ballzy-chat[hidden] {
+  display: none;
+}
+.ballzy-chat__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ballzy-chat__head .ballzy__name {
+  margin: 0;
+}
+.ballzy-chat__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(380px, 55vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ballzy-chat__msg {
+  margin: 0;
+  max-width: 88%;
+  padding: 8px 10px;
+  background: #f1eadc;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.ballzy-chat__msg p {
+  margin: 0;
+  white-space: pre-line;
+}
+.ballzy-chat__msg a {
+  color: #4a5d3a;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.ballzy-chat__msg--user {
+  align-self: flex-end;
+  background: #141414;
+  color: var(--lime);
+}
+.ballzy-chat__msg.is-notice {
+  background: transparent;
+  border: 2px dashed #ff8a1f;
+}
+.ballzy-chat__note {
+  margin-top: 4px !important;
+  color: #665c52;
+  font-size: 12px;
+  line-height: 16px;
+}
+.ballzy-chat__dots {
+  display: flex;
+  gap: 5px;
+  padding: 12px;
+}
+.ballzy-chat__dots i {
+  width: 6px;
+  height: 6px;
+  background: #141414;
+}
+html.motion .ballzy-chat__dots i {
+  animation: bz-dot 900ms steps(2) infinite;
+}
+html.motion .ballzy-chat__dots i:nth-child(3) {
+  animation-delay: 150ms;
+}
+html.motion .ballzy-chat__dots i:nth-child(4) {
+  animation-delay: 300ms;
+}
+@keyframes bz-dot {
+  50% {
+    translate: 0 -4px;
+  }
+}
+.ballzy-chat__form {
+  display: flex;
+  gap: 8px;
+}
+.ballzy-chat__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 2px solid #141414;
+  background: #fff;
+  color: #2b2622;
+  font: inherit;
+  font-size: 16px; /* no zoom on focus in iOS */
+}
+.ballzy-chat__form input:focus-visible {
+  outline: 2px solid #ff8a1f;
+  outline-offset: 1px;
+}
+/* Phones: a sheet over the bottom of the screen, above Ballzy. */
+@media (max-width: 720px) {
+  .ballzy-chat {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 76px;
+    width: auto;
+  }
 }
 
 /* ---------- The other UEFA top flights (homepage section, league-page disclosure) */

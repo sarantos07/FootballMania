@@ -85,6 +85,20 @@ const el = {
   sampleNotice: "Τα ζωντανά δεδομένα δεν είναι διαθέσιμα αυτή τη στιγμή · εμφανίζονται ενδεικτικά δεδομένα.",
   notFound: { title: "Η σελίδα δεν βρέθηκε", back: "Πίσω στην επισκόπηση" },
   ballzy: { label: "Ballzy: πάτα για ένα fun fact", more: "Κι άλλο ▸", close: "Κλείσιμο" },
+  ai: {
+    ask: "Ρώτα με κάτι 💬",
+    hello: "Γεια! Ρώτα με ό,τι θες για βαθμολογίες, ομάδες και αγώνες ⚽",
+    placeholder: "π.χ. Πόσο απέχει ο ΠΑΟΚ από την κορυφή;",
+    send: "Στείλε",
+    thinking: "Ο Ballzy γράφει",
+    you: "Εσύ",
+    limit: "Κουράστηκα για σήμερα, ξαναρώτα αύριο! 😴",
+    unavailable: "Κάτι πήγε στραβά, ξαναδοκίμασε σε λίγο.",
+    general: "από γενική γνώση, όχι από τα δεδομένα του site",
+    analysisTitle: "Ανάλυση από τον Ballzy",
+    analysisButton: "Γράψε ανάλυση",
+    analysisWriting: "Ο Ballzy γράφει την ανάλυση…",
+  },
   matchesUnavailable: "Οι αγώνες της ομάδας δεν είναι διαθέσιμοι αυτή τη στιγμή. Η βαθμολογία είναι κανονικά ενημερωμένη.",
 };
 
@@ -171,6 +185,20 @@ const en: Dictionary = {
   sampleNotice: "Live data is unavailable right now · showing sample data.",
   notFound: { title: "Page not found", back: "Back to overview" },
   ballzy: { label: "Ballzy: tap for a fun fact", more: "Another ▸", close: "Close" },
+  ai: {
+    ask: "Ask me something 💬",
+    hello: "Hi! Ask me anything about tables, teams and matches ⚽",
+    placeholder: "e.g. How far is Arsenal from the top?",
+    send: "Send",
+    thinking: "Ballzy is typing",
+    you: "You",
+    limit: "I'm tired for today, ask me again tomorrow! 😴",
+    unavailable: "Something went wrong, try again shortly.",
+    general: "from general knowledge, not from the site's data",
+    analysisTitle: "Ballzy's analysis",
+    analysisButton: "Write an analysis",
+    analysisWriting: "Ballzy is writing the analysis…",
+  },
   matchesUnavailable: "The team's matches are unavailable right now. The standings are up to date.",
 };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BallzyChat } from "./BallzyChat";
 import { type Lang, t } from "@/lib/i18n";
 import { BODIES, HEADS, toRuns, type BodyName, type HeadName } from "./sprite";
 
@@ -419,7 +420,8 @@ function pickFact(list: string[]): string {
   return list[pick];
 }
 
-export function Ballzy({ lang }: { lang: Lang }) {
+/** `ai`: the Gemini key is set, so Ballzy can chat (see BallzyChat). */
+export function Ballzy({ lang, ai = false }: { lang: Lang; ai?: boolean }) {
   const dict = t(lang).ballzy;
   const root = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
@@ -427,6 +429,8 @@ export function Ballzy({ lang }: { lang: Lang }) {
   const [text, setText] = useState<string | null>(null);
   const [shown, setShown] = useState(0);
   const [hover, setHover] = useState(false);
+  const [chat, setChat] = useState(false);
+  const talk = useCallback((on: boolean) => engine.current?.talk(on), []);
 
   useEffect(() => {
     engine.current = startEngine(root.current!);
@@ -451,6 +455,14 @@ export function Ballzy({ lang }: { lang: Lang }) {
 
   // Switching language closes the bubble (the fact is in the old language).
   useEffect(close, [lang, close]);
+
+  // Esc closes the chat (it stays open on clicks elsewhere: you may be reading a page).
+  useEffect(() => {
+    if (!chat) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setChat(false);
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [chat]);
 
   // Typewriter.
   const typing = text !== null && shown < text.length;
@@ -491,6 +503,7 @@ export function Ballzy({ lang }: { lang: Lang }) {
         aria-expanded={text !== null}
         onClick={() => {
           engine.current?.poke();
+          if (chat) return; // the chat stays open: no fact over it
           if (text === null) engine.current?.cheer();
           void next();
         }}
@@ -529,15 +542,30 @@ export function Ballzy({ lang }: { lang: Lang }) {
             <span className="visually-hidden">{text}</span>
           </p>
           <div className="ballzy__actions">
-            <button type="button" className="ballzy__more" onClick={() => void next()}>
-              {dict.more}
-            </button>
+            <span className="ballzy__buttons">
+              <button type="button" className="ballzy__more" onClick={() => void next()}>
+                {dict.more}
+              </button>
+              {ai && (
+                <button
+                  type="button"
+                  className="ballzy__more ballzy__ask"
+                  onClick={() => {
+                    close();
+                    setChat(true);
+                  }}
+                >
+                  {t(lang).ai.ask}
+                </button>
+              )}
+            </span>
             <button type="button" className="ballzy__close" aria-label={dict.close} onClick={close}>
               ×
             </button>
           </div>
         </div>
       )}
+      {ai && <BallzyChat lang={lang} open={chat} onClose={() => setChat(false)} onTalk={talk} />}
     </div>
   );
 }

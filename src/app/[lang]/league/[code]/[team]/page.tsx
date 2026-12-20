@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ViewTransition } from "react";
+import { BallzyAnalysis } from "@/components/BallzyAnalysis";
 import { CompetitionTabs } from "@/components/CompetitionTabs";
-import { Crest, FormDots, MatchList, PlacesCard, type ListedMatch } from "@/components/football";
+import { hasGeminiKey } from "@/lib/ai/gemini";
+import { Crest, FormDots, MatchList, PlacesCard } from "@/components/football";
 import { LeagueLogo } from "@/components/LeagueMarks";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { LEAGUE_CODES, data, isLeagueCode } from "@/lib/data";
-import type { Result } from "@/lib/data";
 import { getProfile, getStandings, getTeam, type ProfilePart } from "@/lib/data/queries";
 import { isLang, signed, t, teamName, type Lang } from "@/lib/i18n";
 import { paths } from "@/lib/paths";
+import { profileMatches } from "@/lib/profile";
 
 export async function generateStaticParams() {
   // A metered API can't afford every team page at build time: prerender one
@@ -102,18 +104,6 @@ function StatsPanel({ part, lang }: { part: ProfilePart; lang: Lang }) {
   );
 }
 
-/** A team's matches in every competition it plays in, tagged with that competition. */
-function listed(parts: ProfilePart[], pick: "recent" | "upcoming"): ListedMatch[] {
-  return parts.flatMap((p) => (p.detail?.[pick] ?? []).map((m) => ({ ...m, competition: p.league, teamSlug: p.row.team.slug })));
-}
-
-function resultOf(m: ListedMatch): Result {
-  const isHome = m.home.slug === m.teamSlug;
-  const gf = (isHome ? m.homeGoals : m.awayGoals) ?? 0;
-  const ga = (isHome ? m.awayGoals : m.homeGoals) ?? 0;
-  return gf > ga ? "W" : gf === ga ? "D" : "L";
-}
-
 /**
  * One profile per club, whichever competition it was opened from: a UEFA
  * competition address redirects to the club's domestic league address.
@@ -131,10 +121,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/league/[co
   const dict = t(lang);
   const { league, row } = main;
   const name = teamName(row.team, lang);
-  const when = (m: ListedMatch) => `${m.date} ${m.kickoff}`;
-  const recent = listed(parts, "recent").sort((a, b) => when(b).localeCompare(when(a))).slice(0, 5);
-  const upcoming = listed(parts, "upcoming").sort((a, b) => when(a).localeCompare(when(b))).slice(0, 5);
-  const form = recent.map(resultOf).reverse(); // oldest first
+  const { recent, upcoming, form } = profileMatches(parts);
   const mixed = parts.length > 1;
   const facts: Array<[string, string]> = [
     ...(club?.venue ? [[dict.team.venue, club.venue] as [string, string]] : []),
@@ -210,6 +197,8 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/league/[co
               }))}
             />
           </section>
+
+          {hasGeminiKey() && <BallzyAnalysis code={league.code} slug={row.team.slug} lang={lang} />}
 
           <section className="card panel bento__wide">
             <h2 className="heading-s">{dict.team.recent}</h2>

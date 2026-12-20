@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, Sofia_Sans_Condensed } from "next/font/google";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
+import { hasGeminiKey } from "@/lib/ai/gemini";
 import "lenis/dist/lenis.css";
 import { Ballzy } from "@/components/ballzy/Ballzy";
 import { Effects } from "@/components/Effects";
@@ -48,7 +49,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <AdBoards />
         <Stand />
         <ViewTransition name="page">{children}</ViewTransition>
-        <Ballzy lang={lang} />
+        <Ballzy lang={lang} ai={hasGeminiKey()} />
         <Effects />
       </body>
     </html>
