@@ -1,5 +1,5 @@
 import { LEAGUES } from "@/lib/data/leagues";
-import { getLeagues, getStandings } from "@/lib/data/queries";
+import { getLeagues, getStandings, sameTeam } from "@/lib/data/queries";
 import type { LeagueCode } from "@/lib/data/types";
 
 export interface SearchIndex {
@@ -19,7 +19,10 @@ async function buildIndex(): Promise<SearchIndex> {
   return {
     leagues: LEAGUES.map(({ code, name, country }) => ({ code, name, country })),
     teams: leagues.flatMap((l, i) =>
-      tables[i].map(({ team }) => ({
+      tables[i]
+        // One result per club: a UEFA competition team found in a league opens the same profile.
+        .filter(({ team }) => l.kind === "league" || !leagues.some((o, j) => o.kind === "league" && tables[j].some((r) => sameTeam(r.team, team))))
+        .map(({ team }) => ({
         code: l.code,
         league: l.name,
         slug: team.slug,

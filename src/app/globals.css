@@ -1145,6 +1145,72 @@ button.cta {
   border-color: var(--color-text);
   color: var(--color-surface);
 }
+.club-facts {
+  margin: var(--space-4) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+}
+.club-facts strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Team page: stats by competition (tabs when there are several) */
+.comp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.comp-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.comp-tab[aria-selected="true"] {
+  background: var(--pitch);
+  border-color: var(--pitch);
+  color: var(--lime);
+}
+.comp-tab:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.stats-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.mini-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.mini-tile {
+  padding: var(--space-12) var(--space-16);
+  border-radius: 10px;
+  background: var(--color-surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.mini-tile .display-l {
+  font-size: 34px;
+  line-height: 36px;
+}
+.split-table caption {
+  text-align: left;
+  padding-bottom: var(--space-4);
+}
+
 @media (max-width: 520px) {
   .place-tiles {
     grid-template-columns: 1fr;

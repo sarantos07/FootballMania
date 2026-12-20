@@ -340,7 +340,7 @@ function PlaceTile({ label, place, empty, lang }: { label: string; place?: Place
             <span className="display-l">{lang === "el" ? `${place.row.position}η` : `#${place.row.position}`}</span>
           </span>
           <span className="body-s">
-            <Link href={paths.team(lang, place.league.code, place.row.team.slug)} prefetch={false}>
+            <Link href={paths.league(lang, place.league.code)} prefetch={false}>
               {place.league.name}
             </Link>
             {place.row.zone && <span className="muted"> · {dict.zones[place.row.zone]}</span>}
@@ -353,13 +353,19 @@ function PlaceTile({ label, place, empty, lang }: { label: string; place?: Place
   );
 }
 
-/** The team's position in its domestic league and in its UEFA competition. */
-export function PlacesCard({ domestic, european, lang }: { domestic?: Place; european?: Place; lang: Lang }) {
+/** The team's position in its domestic league and in its UEFA competition(s). */
+export function PlacesCard({ places, lang }: { places: Place[]; lang: Lang }) {
   const dict = t(lang);
+  const domestic = places.find((p) => p.league.kind === "league");
+  const european = places.filter((p) => p.league.kind === "cup");
   return (
     <section className="place-tiles" aria-label={dict.team.places}>
       <PlaceTile label={dict.team.domestic} place={domestic} empty={dict.team.noDomestic} lang={lang} />
-      <PlaceTile label={dict.team.european} place={european} empty={dict.team.notInEurope} lang={lang} />
+      {european.length ? (
+        european.map((p) => <PlaceTile key={p.league.code} label={dict.team.european} place={p} empty="" lang={lang} />)
+      ) : (
+        <PlaceTile label={dict.team.european} empty={dict.team.notInEurope} lang={lang} />
+      )}
     </section>
   );
 }

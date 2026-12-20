@@ -8,6 +8,7 @@
  *   - standings: 1 request per competition
  *   - matches: 1 request per competition (the whole season), only for team
  *     pages and the Champions League knockout bracket
+ *   - teams (stadium, coach, country): 1 request per competition, team pages only
  * Any failure falls back to the other provider (Highlightly or sample data).
  */
 import { cacheLife } from "next/cache";
@@ -15,6 +16,7 @@ import { buildKnockout, type KnockoutMatch } from "./knockout";
 import { FEATURED, LEAGUES, zoneFor, type LeagueConfig } from "./leagues";
 import { initialsFor, slugify } from "./mock";
 import type {
+  ClubInfo,
   DataProvider,
   Fetched,
   KnockoutRoundKey,
@@ -59,6 +61,15 @@ interface FdTeam {
   shortName?: string | null;
   tla?: string | null;
   crest?: string | null;
+}
+
+/** A team from /competitions/{c}/teams (only the fields we use). */
+interface FdClub {
+  id: number;
+  area?: { name?: string } | null;
+  venue?: string | null;
+  founded?: number | null;
+  coach?: { name?: string | null } | null;
 }
 
 interface FdRow {
@@ -262,6 +273,18 @@ async function team(code: LeagueCode, slug: string): Promise<Fetched<TeamDetail 
   return { value: { ...base, row: { ...row, form }, recent: finished.slice(-5).reverse(), upcoming }, degraded: false };
 }
 
+async function club(code: LeagueCode, team: Team): Promise<ClubInfo | null> {
+  const res = await get<{ teams: FdClub[] }>(`/v4/competitions/${competition(code)}/teams`);
+  const c = res.teams.find((t) => t.id === team.id);
+  if (!c) return null;
+  return {
+    country: c.area?.name || undefined,
+    venue: c.venue || undefined,
+    founded: c.founded || undefined,
+    coach: c.coach?.name || undefined,
+  };
+}
+
 const STAGES: Record<string, KnockoutRoundKey> = {
   PLAYOFFS: "R32", // knockout play-offs (9th–24th); qualifying play-offs are filtered out by date
   LAST_16: "R16",
@@ -336,6 +359,10 @@ export function withFootballData(other: DataProvider): DataProvider {
       configFor(code).kind === "cup"
         ? pick(code, `knockout ${code}`, () => knockout(code), () => other.getKnockout(code))
         : other.getKnockout(code),
+    async getClub(code, team) {
+      if (coveredByFootballData(code) && team.provider === "football-data") return club(code, team);
+      return (await other.getClub?.(code, team)) ?? null;
+    },
   };
   return provider;
 }

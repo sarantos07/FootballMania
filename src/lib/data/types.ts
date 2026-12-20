@@ -146,6 +146,15 @@ export interface TeamDetail {
   matchesUnavailable?: boolean;
 }
 
+/** Club facts beyond the tables (football-data.org only). */
+export interface ClubInfo {
+  /** Country name in English, e.g. "Scotland". */
+  country?: string;
+  venue?: string;
+  founded?: number;
+  coach?: string;
+}
+
 /**
  * The contract every data source implements. The mock provider fills it with
  * generated sample data; a real API provider can replace it later without
@@ -190,6 +199,8 @@ export interface DataProvider {
   getTeam(code: LeagueCode, slug: string): Promise<Fetched<TeamDetail | null>>;
   /** Knockout rounds of a UEFA competition, earliest first; empty for leagues or before the draw. */
   getKnockout(code: LeagueCode): Promise<Fetched<KnockoutRound[]>>;
+  /** Stadium, coach, country...; null when the source has none. */
+  getClub?(code: LeagueCode, team: Team): Promise<ClubInfo | null>;
   /**
    * Whether every team page may be prerendered at build time. False for
    * metered APIs: team pages are then rendered (and cached) on first visit.
