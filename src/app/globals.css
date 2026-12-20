@@ -2171,3 +2171,231 @@ html.motion .corner-flag__f2 { animation: flag-wave 0.9s linear -0.45s infinite;
     --px: 2px;
   }
 }
+
+/* ---------- Mini-games (/games) */
+.games-button {
+  display: none;
+}
+@media (max-width: 720px) {
+  .games-button {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 6px 9px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: rgba(243, 239, 227, 0.06);
+  }
+  .games-button + .search {
+    margin-left: 0;
+  }
+  /* Room for the games button: the logo stays on one line at 375px. */
+  .site-header__inner {
+    gap: var(--space-12);
+  }
+}
+.game-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--pitch);
+}
+.game-card--soon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-24);
+  opacity: 0.6;
+}
+.game-main {
+  max-width: calc(720px + 2 * var(--gutter));
+}
+.game-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-24);
+}
+.game-panel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+.game-panel__bar,
+.game-panel__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.game-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  text-align: center;
+}
+.game-btn {
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.game-btn:disabled {
+  cursor: default;
+}
+.game-btn--primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+@media (hover: hover) {
+  .game-btn:not(:disabled):not(.game-btn--primary):hover,
+  .duel__team:not(:disabled):hover {
+    background: var(--color-surface-hover);
+    border-color: var(--color-accent);
+  }
+}
+.game-btn[data-state="right"],
+.duel__team[data-state="right"] {
+  border-color: var(--color-form-win);
+  background: var(--color-form-win);
+  color: var(--color-on-accent);
+}
+.game-btn[data-state="wrong"],
+.duel__team[data-state="wrong"] {
+  border-color: var(--color-form-loss);
+  background: var(--color-form-loss);
+  color: var(--color-on-accent);
+}
+.game-btn[data-state="idle"],
+.duel__team[data-state="idle"] {
+  opacity: 0.5;
+}
+.game-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.game-question {
+  margin: 0;
+}
+.game-fact {
+  margin: 0;
+  font-size: 17px;
+  line-height: 26px;
+}
+.game-blank {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--lime);
+  color: var(--color-text);
+  font-weight: 700;
+}
+.game-crest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+}
+.game-crest p {
+  margin: 0;
+}
+.game-crest img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  filter: blur(7px) saturate(0.6);
+  user-select: none;
+  transition: filter 300ms ease;
+}
+/* Answered: show the crest. */
+.game-panel:has(.game-btn[data-state]) .game-crest img {
+  filter: none;
+}
+.game-quip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 56px;
+}
+.game-ballzy {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+}
+.game-quip__bubble {
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+}
+html.motion .game-quip__bubble {
+  animation: game-pop 220ms ease-out;
+}
+@keyframes game-pop {
+  from {
+    scale: 0.85;
+    opacity: 0;
+  }
+}
+.duel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+.duel__team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.duel__team:disabled {
+  cursor: default;
+}
+.duel__crest {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.duel__crest--initials {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-crest);
+  color: var(--color-text);
+}
+@media (max-width: 720px) {
+  .game-panel {
+    padding: var(--space-16);
+    gap: var(--space-16);
+  }
+  .game-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .game-fact {
+    font-size: 15px;
+    line-height: 23px;
+  }
+  .duel {
+    gap: var(--space-8);
+  }
+  .duel__team {
+    padding: var(--space-12) var(--space-8);
+  }
+}

@@ -17,7 +17,7 @@ export function Logo({ lang }: { lang: Lang }) {
   );
 }
 
-export function SiteHeader({ lang, current }: { lang: Lang; current: "overview" | "leagues" }) {
+export function SiteHeader({ lang, current }: { lang: Lang; current: "overview" | "leagues" | "games" }) {
   const dict = t(lang);
   return (
     <header className="site-header">
@@ -30,7 +30,14 @@ export function SiteHeader({ lang, current }: { lang: Lang; current: "overview" 
           <Link href={paths.league(lang, "ENG")} aria-current={current === "leagues" ? "page" : undefined}>
             {dict.nav.leagues}
           </Link>
+          <Link href={paths.games(lang)} aria-current={current === "games" ? "page" : undefined}>
+            {dict.nav.games}
+          </Link>
         </nav>
+        {/* The nav is hidden on phones: the games keep a small button there. */}
+        <Link href={paths.games(lang)} className="games-button label-m" aria-label={dict.nav.games}>
+          🎮
+        </Link>
         <Search lang={lang} labels={dict.search} />
         <LangToggle lang={lang} label={dict.nav.language} />
       </div>
