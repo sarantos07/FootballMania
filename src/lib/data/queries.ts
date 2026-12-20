@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { data } from "./index";
+import { slugify } from "./mock";
 import type { League, LeagueCode, StandingRow, Team } from "./types";
 
 /*
@@ -56,8 +57,22 @@ export async function getKnockout(code: LeagueCode) {
  * competition that fell back to sample data can't show made-up positions.
  */
 export function sameTeam(a: Team, b: Team): boolean {
+  // Ids from two different APIs can't be compared: match the names instead.
+  if (a.id !== undefined && b.id !== undefined && a.provider !== b.provider) {
+    const names = (t: Team) => [t.name, ...(t.aliases ?? [])].map(looseName);
+    const bs = names(b);
+    return names(a).some((n) => n !== "" && bs.includes(n));
+  }
   if (a.id !== undefined || b.id !== undefined) return a.id === b.id;
   return a.slug === b.slug;
+}
+
+/** A club name without accents and common affixes (FC, CF, AC, ...). */
+function looseName(name: string): string {
+  return slugify(name)
+    .split("-")
+    .filter((w) => !["fc", "cf", "afc", "ac", "as", "sc", "ssc", "cd", "sl", "fk", "sk", "pae", "sfp", "club", "de", "1907", "1909", "1913"].includes(w))
+    .join("-");
 }
 
 /**

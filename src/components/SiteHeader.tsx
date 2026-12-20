@@ -38,12 +38,13 @@ export function SiteHeader({ lang, current }: { lang: Lang; current: "overview" 
 
 export function SiteFooter({ lang }: { lang: Lang }) {
   const dict = t(lang);
-  const live = data.source === "highlightly";
+  const live = data.source !== "sample";
+  const sources = data.source.split("+").map((s) => (s === "football-data" ? "football-data.org" : "Highlightly")).join(", ");
   return (
     <>
       <PitchLines />
       <Goal side="bottom" />
-      <footer className="site-footer body-s muted">{live ? dict.footerLive : dict.footer}</footer>
+      <footer className="site-footer body-s muted">{live ? dict.footerLive.replace("{sources}", sources) : dict.footer}</footer>
     </>
   );
 }

@@ -79,6 +79,10 @@ export interface Team {
   id?: number;
   /** Crest image URL (real APIs only); initials are shown when absent. */
   logo?: string;
+  /** Set when the team comes from football-data.org: its ids differ from Highlightly's. */
+  provider?: "football-data";
+  /** Other names of the team (e.g. the full name), for matching across sources. */
+  aliases?: string[];
 }
 
 export interface League {
@@ -192,5 +196,5 @@ export interface DataProvider {
    */
   readonly prerenderAllTeams: boolean;
   /** Where the data comes from, shown in the footer. */
-  readonly source: "sample" | "highlightly";
+  readonly source: "sample" | "highlightly" | "football-data" | "football-data+highlightly";
 }
