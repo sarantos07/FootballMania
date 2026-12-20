@@ -2399,3 +2399,29 @@ html.motion .game-quip__bubble {
     padding: var(--space-12) var(--space-8);
   }
 }
+.game-clues {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin: 0;
+}
+.game-clue {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-8) var(--space-12);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+}
+.game-clue dd {
+  margin: 0;
+}
+.game-clue[data-open] {
+  border-style: solid;
+  background: var(--color-surface-alt);
+}
+@media (max-width: 720px) {
+  .game-clues {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

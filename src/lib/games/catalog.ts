@@ -1,9 +1,9 @@
 /** The mini-games, in menu order. `max` is the best possible score (shown as "n/max"); none = a count. */
 export const GAMES = [
-  { id: "quiz", built: true, max: 30 },
+  { id: "quiz", built: true, max: 15 },
   { id: "higher", built: true },
   { id: "crest", built: true, max: 30 },
-  { id: "player", built: false, max: 90 },
+  { id: "player", built: true, max: 90 },
   { id: "penalty", built: false },
   { id: "juggle", built: false },
   { id: "freekick", built: false, max: 10 },

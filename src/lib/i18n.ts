@@ -128,6 +128,14 @@ const el = {
     higherAsk: (more: boolean, metric: string) => `Ποια ομάδα έχει ${more ? "περισσότερ" : "λιγότερ"}${metric};`,
     metrics: { points: ["ους βαθμούς", "Βαθμοί"], goalsFor: ["α γκολ υπέρ", "Γκολ υπέρ"], won: ["ες νίκες", "Νίκες"] },
     crestAsk: "Ποιας ομάδας είναι αυτό το σήμα;",
+    player: {
+      ask: "Ποιος είναι ο παίκτης;",
+      clues: ["Εθνικότητα", "Θέση", "Ηλικία", "Λίγκα"],
+      next: "Επόμενο στοιχείο",
+      worth: (n: number) => (n === 1 ? "για 1 πόντο" : `για ${n} πόντους`),
+      positions: { GK: "Τερματοφύλακας", DEF: "Αμυντικός", MID: "Μέσος", FWD: "Επιθετικός" },
+      age: (n: number) => `${n} ετών`,
+    },
     quips: {
       right: ["Γκοοολ! ⚽", "Στο παραθυράκι!", "Σαν επαγγελματίας!", "Τέλειο σουτ!", "Ούτε ο VAR δεν θα το ακύρωνε!", "Μπράβο, συνέχισε!"],
       wrong: ["Δοκάρι! 😱", "Άουτ...", "Ο τερματοφύλακας το έπιασε!", "Πάρα λίγο!", "Ωχ, οφσάιντ!", "Την επόμενη!"],
@@ -263,6 +271,14 @@ const en: Dictionary = {
     higherAsk: (more: boolean, metric: string) => `Which team has ${more ? "more" : "fewer"} ${metric}?`,
     metrics: { points: ["points", "Points"], goalsFor: ["goals scored", "Goals scored"], won: ["wins", "Wins"] },
     crestAsk: "Whose crest is this?",
+    player: {
+      ask: "Who is the player?",
+      clues: ["Nationality", "Position", "Age", "League"],
+      next: "Next clue",
+      worth: (n: number) => (n === 1 ? "for 1 point" : `for ${n} points`),
+      positions: { GK: "Goalkeeper", DEF: "Defender", MID: "Midfielder", FWD: "Forward" },
+      age: (n: number) => `${n} years old`,
+    },
     quips: {
       right: ["Goooal! ⚽", "Top corner!", "Like a pro!", "What a strike!", "Not even VAR would rule that out!", "Nice, keep going!"],
       wrong: ["Off the post! 😱", "Wide...", "The keeper saved it!", "So close!", "Oops, offside!", "Next time!"],
