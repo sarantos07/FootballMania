@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Goal } from "@/components/pitch/Goal";
+import { PitchLines } from "@/components/pitch/Lines";
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
 
@@ -30,19 +32,25 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
   }, [error]);
 
   return (
-    <main className="container container--bare" style={{ gap: 16 }}>
-      <h1 className="display-l">{text.title}</h1>
-      <p className="muted" style={{ margin: 0, maxWidth: 560 }}>
-        {text.body}
-      </p>
-      <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-        <button type="button" className="cta label-m" onClick={() => retry()}>
-          {text.retry}
-        </button>
-        <Link href={`/${lang}`} className="label-m muted magnetic">
-          {text.back}
-        </Link>
-      </div>
-    </main>
+    // The pitch (lines, bottom goal) like every other page: see SiteFooter.
+    <div className="page">
+      <main className="container container--bare" style={{ gap: 16 }}>
+        <h1 className="display-l">{text.title}</h1>
+        <p className="muted" style={{ margin: 0, maxWidth: 560 }}>
+          {text.body}
+        </p>
+        <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+          <button type="button" className="cta label-m" onClick={() => retry()}>
+            {text.retry}
+          </button>
+          <Link href={`/${lang}`} className="label-m muted magnetic">
+            {text.back}
+          </Link>
+        </div>
+      </main>
+      <PitchLines />
+      <Goal side="bottom" />
+      <footer className="site-footer body-s muted">footballmania © 2026</footer>
+    </div>
   );
 }
