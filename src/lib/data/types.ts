@@ -155,6 +155,12 @@ export interface ClubInfo {
   coach?: string;
 }
 
+/** A club's current squad (football-data.org only). */
+export interface Squad {
+  team: Team;
+  players: Array<{ name: string; position?: string; nationality?: string; dateOfBirth?: string }>;
+}
+
 /**
  * The contract every data source implements. The mock provider fills it with
  * generated sample data; a real API provider can replace it later without
@@ -201,6 +207,8 @@ export interface DataProvider {
   getKnockout(code: LeagueCode): Promise<Fetched<KnockoutRound[]>>;
   /** Stadium, coach, country...; null when the source has none. */
   getClub?(code: LeagueCode, team: Team): Promise<ClubInfo | null>;
+  /** This season's squads of a competition's teams; empty when the source has none. */
+  getSquads?(code: LeagueCode): Promise<Squad[]>;
   /**
    * Whether every team page may be prerendered at build time. False for
    * metered APIs: team pages are then rendered (and cached) on first visit.

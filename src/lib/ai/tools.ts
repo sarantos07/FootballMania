@@ -1,5 +1,6 @@
 import { LEAGUES, isLeagueCode } from "@/lib/data/leagues";
-import { getKnockout, getLeague, getProfile, getStandings } from "@/lib/data/queries";
+import { coveredByFootballData } from "@/lib/data/footballdata";
+import { getKnockout, getLeague, getProfile, getSquads, getStandings, sameTeam } from "@/lib/data/queries";
 import { buildIndex } from "@/lib/data/searchIndex";
 import type { LeagueCode, Match, Team } from "@/lib/data/types";
 import { t, type Lang } from "@/lib/i18n";
@@ -34,6 +35,25 @@ export const TOOLS: FunctionDeclaration[] = [
     name: "get_team_profile",
     description:
       "One team's profile across all its competitions: positions, points, record, last 5 and next 5 matches, form, stadium, coach.",
+    parameters: {
+      type: "object",
+      properties: { code: { type: "string", description: "Competition code" }, slug: { type: "string", description: "Team slug" } },
+      required: ["code", "slug"],
+    },
+  },
+  {
+    name: "find_player",
+    description:
+      "Finds a player in this season's squads and returns his current club, position, nationality and date of birth. Covers the clubs of the Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Eredivisie, Primeira Liga and the Champions League only. Always use it before saying which club a player plays for.",
+    parameters: {
+      type: "object",
+      properties: { name: { type: "string", description: "The player's surname or full name in Latin script, as written in English (e.g. Tzolakis for Τζολάκης)" } },
+      required: ["name"],
+    },
+  },
+  {
+    name: "get_squad",
+    description: "This season's squad of a team (same coverage as find_player): players with position and nationality.",
     parameters: {
       type: "object",
       properties: { code: { type: "string", description: "Competition code" }, slug: { type: "string", description: "Team slug" } },
@@ -76,6 +96,9 @@ function codeArg(args: Record<string, unknown>): LeagueCode {
   if (!isLeagueCode(code)) throw new Error(`unknown competition code ${code}`);
   return code;
 }
+
+/** Competitions with squads: the football-data.org ones, leagues before the Champions League. */
+const SQUAD_CODES = LEAGUES.filter((l) => coveredByFootballData(l.code)).sort((a, b) => Number(a.kind === "cup") - Number(b.kind === "cup")).map((l) => l.code);
 
 /** Runs one tool call; errors are returned to the model as { error }. */
 export async function runTool(name: string, args: Record<string, unknown>, lang: Lang): Promise<unknown> {
@@ -150,6 +173,35 @@ export async function runTool(name: string, args: Record<string, unknown>, lang:
           last5: recent.map((m) => matchOut(m, lang)),
           next5: upcoming.map((m) => matchOut(m, lang)),
         };
+      }
+
+      case "find_player": {
+        const words = fold(String(args.name ?? "")).split(/\s+/).filter((w) => w.length > 1);
+        if (!words.length) return { found: [] };
+        const found: Array<Record<string, unknown>> = [];
+        // One at a time: on a cold cache, 8 requests at once would hit football-data's 10/minute limit.
+        for (const code of SQUAD_CODES) {
+          for (const { team, players } of await getSquads(code)) {
+            for (const p of players) {
+              const name = fold(p.name);
+              if (!words.every((w) => name.includes(w))) continue;
+              // A club in a league and the Champions League appears once.
+              if (found.some((f) => f.player === p.name && sameTeam(f.team as never, team))) continue;
+              found.push({ player: p.name, position: p.position, nationality: p.nationality, dateOfBirth: p.dateOfBirth, team, club: teamOut(team, lang, code) });
+            }
+          }
+        }
+        return {
+          found: found.slice(0, 5).map(({ team: _team, ...rest }) => rest),
+          ...(found.length ? {} : { note: "Not in the covered squads: no current data about this player." }),
+        };
+      }
+
+      case "get_squad": {
+        const code = codeArg(args);
+        const squad = (await getSquads(code)).find((s) => s.team.slug === String(args.slug ?? ""));
+        if (!squad) return { error: "no squad data for this team (only the clubs of the football-data.org competitions have squads)" };
+        return { team: teamOut(squad.team, lang, code), players: squad.players };
       }
 
       case "get_knockout": {

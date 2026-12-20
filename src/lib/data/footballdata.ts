@@ -8,7 +8,8 @@
  *   - standings: 1 request per competition
  *   - matches: 1 request per competition (the whole season), only for team
  *     pages and the Champions League knockout bracket
- *   - teams (stadium, coach, country): 1 request per competition, team pages only
+ *   - teams (stadium, coach, country, squads): 1 request per competition, team
+ *     pages and Ballzy's player questions only
  * Any failure falls back to the other provider (Highlightly or sample data).
  */
 import { cacheLife } from "next/cache";
@@ -25,6 +26,7 @@ import type {
   Match,
   Result,
   SplitStats,
+  Squad,
   StandingRow,
   Team,
   TeamDetail,
@@ -64,8 +66,8 @@ interface FdTeam {
 }
 
 /** A team from /competitions/{c}/teams (only the fields we use). */
-interface FdClub {
-  id: number;
+interface FdClub extends FdTeam {
+  squad?: Array<{ name: string; position?: string | null; nationality?: string | null; dateOfBirth?: string | null }> | null;
   area?: { name?: string } | null;
   venue?: string | null;
   founded?: number | null;
@@ -285,6 +287,20 @@ async function club(code: LeagueCode, team: Team): Promise<ClubInfo | null> {
   };
 }
 
+async function squads(code: LeagueCode): Promise<Squad[]> {
+  const config = configFor(code);
+  const res = await get<{ teams: FdClub[] }>(`/v4/competitions/${competition(code)}/teams`);
+  return res.teams.map((t) => ({
+    team: toTeam(t, config),
+    players: (t.squad ?? []).map((p) => ({
+      name: p.name,
+      position: p.position || undefined,
+      nationality: p.nationality || undefined,
+      dateOfBirth: p.dateOfBirth?.slice(0, 10) || undefined,
+    })),
+  }));
+}
+
 const STAGES: Record<string, KnockoutRoundKey> = {
   PLAYOFFS: "R32", // knockout play-offs (9th–24th); qualifying play-offs are filtered out by date
   LAST_16: "R16",
@@ -362,6 +378,10 @@ export function withFootballData(other: DataProvider): DataProvider {
     async getClub(code, team) {
       if (coveredByFootballData(code) && team.provider === "football-data") return club(code, team);
       return (await other.getClub?.(code, team)) ?? null;
+    },
+    async getSquads(code) {
+      if (coveredByFootballData(code)) return squads(code);
+      return (await other.getSquads?.(code)) ?? [];
     },
   };
   return provider;

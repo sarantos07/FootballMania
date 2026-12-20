@@ -26,6 +26,7 @@ const CHAT_RULES = [
   "The 44 non-featured leagues cost scarce API requests: look them up only when the user explicitly asks about one of them or one of its teams.",
   "When you mention a team or a competition the tools returned, write it as a markdown link with the url the tool gave, e.g. [Arsenal](/el/league/eng/arsenal). Use only those urls, never invent one.",
   "If a tool says sampleData: true, say briefly, in the language of your answer, that the numbers are sample data.",
+  "For any question about a player (his club, position, a transfer), call find_player first. If it finds him, answer from its result. If it doesn't, say clearly that you have no current data about this player and that anything you recall may be out of date (transfers happen every season).",
   `You may also answer from general football knowledge (history, records, rules). If any part of your answer does not come from the tools, end the answer with a separate last line containing exactly ${GENERAL}`,
 ].join(" ");
 
@@ -37,16 +38,22 @@ export interface ChatMessage {
 /** Answers the last user message, looking data up with the tools. */
 export async function chat(lang: Lang, history: ChatMessage[]): Promise<{ text: string; general: boolean }> {
   const contents: Content[] = history.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
+  let missedPlayer = false;
   for (let step = 0; step < MAX_STEPS; step++) {
     const answer = await generate({ system: `${persona(lang)} ${CHAT_RULES}`, contents, tools: TOOLS });
     contents.push(answer);
     const calls = answer.parts.filter((p) => p.functionCall).map((p) => p.functionCall!);
     if (!calls.length) {
       const text = textOf(answer);
-      const general = text.includes(GENERAL);
+      // A player not in the squads can only be answered from memory: always flag it.
+      const general = text.includes(GENERAL) || missedPlayer;
       return { text: text.replaceAll(GENERAL, "").trim(), general };
     }
     const results = await Promise.all(calls.map((c) => runTool(c.name, c.args ?? {}, lang)));
+    calls.forEach((c, i) => {
+      const r = results[i] as { found?: unknown[] };
+      if (c.name === "find_player" && Array.isArray(r?.found) && !r.found.length) missedPlayer = true;
+    });
     contents.push({
       role: "user",
       parts: calls.map((c, i) => ({ functionResponse: { name: c.name, ...(c.id ? { id: c.id } : {}), response: { result: results[i] } } })),

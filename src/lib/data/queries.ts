@@ -2,7 +2,7 @@ import { cacheLife } from "next/cache";
 import { data } from "./index";
 import { slugify } from "./mock";
 import { LEAGUES } from "./leagues";
-import type { ClubInfo, League, LeagueCode, StandingRow, Team, TeamDetail } from "./types";
+import type { ClubInfo, League, LeagueCode, Squad, StandingRow, Team, TeamDetail } from "./types";
 
 /*
  * Cached data access for Server Components. Live data is kept for hours; a
@@ -100,6 +100,20 @@ export async function getClub(code: LeagueCode, team: Team): Promise<ClubInfo | 
     console.error(`[club] ${code}/${team.slug} failed:`, error instanceof Error ? error.message : error);
     cacheLife("minutes"); // optional extras: try again soon
     return null;
+  }
+}
+
+/** This season's squads of a competition (football-data.org competitions only). */
+export async function getSquads(code: LeagueCode): Promise<Squad[]> {
+  "use cache";
+  try {
+    const squads = (await data.getSquads?.(code)) ?? [];
+    cacheLife("hours");
+    return squads;
+  } catch (error) {
+    console.error(`[squads] ${code} failed:`, error instanceof Error ? error.message : error);
+    cacheLife("minutes"); // try again soon
+    return [];
   }
 }
 
