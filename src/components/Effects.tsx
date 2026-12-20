@@ -41,6 +41,9 @@ export function Effects() {
     const root = document.documentElement;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    // The inline <head> script sets "motion" before first paint, but switching
+    // language re-renders <html> (a new root layout) and React resets its class.
+    if (!reduce) root.classList.add("motion");
     const off: Array<() => void> = [];
     const on = <K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void) => {
       addEventListener(type, fn, { passive: true });
@@ -189,7 +192,9 @@ export function Effects() {
     let frame = requestAnimationFrame(function follow() {
       rx += (x - rx) * 0.18;
       ry += (y - ry) * 0.18;
-      ring.current!.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+      // Unmounting (e.g. switching language) clears the ref before this loop is cancelled.
+      if (!ring.current) return;
+      ring.current.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
       frame = requestAnimationFrame(follow);
     });
     off.push(() => cancelAnimationFrame(frame));
