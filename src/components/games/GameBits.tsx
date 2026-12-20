@@ -61,19 +61,24 @@ export function RecordText({ id, lang }: { id: GameId; lang: Lang }) {
   return <span className="body-s muted">{record > 0 ? `${dict.record}: ${formatScore(id, record)}` : dict.noRecord}</span>;
 }
 
+/** The end-of-game line: "Score 12/15", "Streak 4", "37 keepy-uppies". */
+function resultText(id: GameId, score: number, lang: Lang): string {
+  const dict = t(lang).games;
+  if (id === "juggle") return dict.juggle.final(score);
+  const max = maxScore(id);
+  return max ? dict.final(score, max) : dict.finalStreak(score);
+}
+
 type Phase = { kind: "intro" } | { kind: "play"; round: number } | { kind: "end"; score: number; isRecord: boolean; quip: string };
 
 /** Intro → play → end, with the record saved at the end. `play` gets a finish callback; each round remounts it. */
 export function GameShell({
   id,
   lang,
-  streak = false,
   play,
 }: {
   id: GameId;
   lang: Lang;
-  /** Score is a streak (shown "Streak n") instead of "Score n/max". */
-  streak?: boolean;
   play: (finish: (score: number) => void) => ReactNode;
 }) {
   const dict = t(lang).games;
@@ -96,7 +101,7 @@ export function GameShell({
       {phase.kind === "end" && (
         <div className="game-end">
           <Quip text={phase.isRecord ? dict.newRecord : phase.quip} />
-          <p className="display-l">{streak ? dict.finalStreak(phase.score) : dict.final(phase.score, maxScore(id) ?? phase.score)}</p>
+          <p className="display-l">{resultText(id, phase.score, lang)}</p>
         </div>
       )}
       <div className="game-panel__foot">

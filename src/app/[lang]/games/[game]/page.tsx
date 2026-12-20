@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CrestQuiz } from "@/components/games/CrestQuiz";
 import { FactQuiz } from "@/components/games/FactQuiz";
+import { FreeKick } from "@/components/games/FreeKick";
 import { HigherLower } from "@/components/games/HigherLower";
+import { Juggle } from "@/components/games/Juggle";
+import { Penalty } from "@/components/games/Penalty";
 import { PlayerQuiz } from "@/components/games/PlayerQuiz";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import factsEl from "@/data/facts/el.json";
@@ -38,6 +41,12 @@ async function Game({ id, lang }: { id: GameId; lang: Lang }) {
       return <CrestQuiz leagues={await gameLeagues(lang)} lang={lang} />;
     case "player":
       return <PlayerQuiz players={await gamePlayers(lang)} lang={lang} />;
+    case "penalty":
+      return <Penalty lang={lang} />;
+    case "freekick":
+      return <FreeKick lang={lang} />;
+    case "juggle":
+      return <Juggle lang={lang} />;
     default:
       notFound();
   }

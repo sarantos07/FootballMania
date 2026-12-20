@@ -127,5 +127,5 @@ function Round({ leagues, lang, onFinish }: { leagues: GameLeague[]; lang: Lang;
 
 export function HigherLower({ leagues, lang }: { leagues: GameLeague[]; lang: Lang }) {
   if (!leagues.length) return <p className="notice body-s">{t(lang).games.noData}</p>;
-  return <GameShell id="higher" lang={lang} streak play={(finish) => <Round leagues={leagues} lang={lang} onFinish={finish} />} />;
+  return <GameShell id="higher" lang={lang} play={(finish) => <Round leagues={leagues} lang={lang} onFinish={finish} />} />;
 }

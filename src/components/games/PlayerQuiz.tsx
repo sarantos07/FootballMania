@@ -22,28 +22,37 @@ interface PlayerQuestion {
 }
 
 /**
- * Three wrong answers: one of the same nationality and one in the same position
- * when there are any (harder), one at random. Each differs from the player in at
- * least one clue, so the four clues always point to one answer.
+ * Three wrong answers of the same nationality (the first clue tells you nothing),
+ * preferably in the same position and close in age. Each differs from the player
+ * in age or league, so the four clues together always point to one answer.
  */
-function makeQuestion(player: GamePlayer, all: GamePlayer[]): PlayerQuestion {
-  const differs = (p: GamePlayer) =>
-    p.name !== player.name &&
-    (p.nationality !== player.nationality || p.position !== player.position || age(p.born) !== age(player.born) || p.league !== player.league);
-  const chosen: GamePlayer[] = [];
-  const take = (pool: GamePlayer[]) => {
-    const p = shuffle(pool).find((x) => differs(x) && !chosen.some((c) => c.name === x.name));
-    if (p) chosen.push(p);
-  };
-  take(all.filter((p) => p.nationality === player.nationality));
-  take(all.filter((p) => p.position === player.position));
-  while (chosen.length < 3) take(all);
-  return { player, options: shuffle([player, ...chosen]) };
+function makeQuestion(player: GamePlayer, all: GamePlayer[]): PlayerQuestion | null {
+  const myAge = age(player.born);
+  const score = (p: GamePlayer) =>
+    (p.position === player.position ? 2 : 0) + (Math.abs(age(p.born) - myAge) <= 3 ? 1 : 0) + Math.random() * 0.9;
+  const options = all
+    .filter((p) => p.nationality === player.nationality && p.name !== player.name && (age(p.born) !== myAge || p.league !== player.league))
+    .map((p) => ({ p, s: score(p) }))
+    .sort((a, b) => b.s - a.s)
+    .map(({ p }) => p)
+    .filter((p, i, list) => list.findIndex((x) => x.name === p.name) === i)
+    .slice(0, 3);
+  return options.length === 3 ? { player, options: shuffle([player, ...options]) } : null;
+}
+
+function makeRound(players: GamePlayer[]): PlayerQuestion[] {
+  const out: PlayerQuestion[] = [];
+  for (const p of shuffle(players)) {
+    const q = makeQuestion(p, players);
+    if (q) out.push(q);
+    if (out.length === ROUND) break;
+  }
+  return out;
 }
 
 function Round({ players, lang, onFinish }: { players: GamePlayer[]; lang: Lang; onFinish: (score: number) => void }) {
   const dict = t(lang).games;
-  const [questions] = useState(() => shuffle(players).slice(0, ROUND).map((p) => makeQuestion(p, players)));
+  const [questions] = useState(() => makeRound(players));
   const [index, setIndex] = useState(0);
   const [clues, setClues] = useState(1);
   const [score, setScore] = useState(0);

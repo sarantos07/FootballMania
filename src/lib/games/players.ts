@@ -37,6 +37,7 @@ const HOME_NATIONS: Record<string, Record<Lang, string>> = {
   Scotland: { el: "Σκωτία", en: "Scotland" },
   Wales: { el: "Ουαλία", en: "Wales" },
   "Northern Ireland": { el: "Βόρεια Ιρλανδία", en: "Northern Ireland" },
+  Netherlands: { el: "Ολλανδία", en: "Netherlands" },
   "Congo DR": { el: "ΛΔ Κονγκό", en: "DR Congo" },
   "DR Congo": { el: "ΛΔ Κονγκό", en: "DR Congo" },
 };

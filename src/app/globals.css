@@ -2425,3 +2425,62 @@ html.motion .game-quip__bubble {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Canvas games: a small logical canvas scaled up with crisp pixels. */
+.game-canvas {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-md);
+  image-rendering: pixelated;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+.game-canvas--tall {
+  max-width: 280px;
+  margin: 0 auto;
+}
+.game-options--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 720px) {
+  .game-options--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.pk-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.pk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.pk-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.pk-dot {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+}
+.pk-dot[data-kick="G"] {
+  border-color: var(--color-form-win);
+  background: var(--color-form-win);
+}
+.pk-dot[data-kick="M"] {
+  border-color: var(--color-form-loss);
+  background: var(--color-form-loss);
+}
+.game-canvas:not(.game-canvas--tall) {
+  max-width: 480px;
+  margin: 0 auto;
+}

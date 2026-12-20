@@ -4,9 +4,9 @@ export const GAMES = [
   { id: "higher", built: true },
   { id: "crest", built: true, max: 30 },
   { id: "player", built: true, max: 90 },
-  { id: "penalty", built: false },
-  { id: "juggle", built: false },
-  { id: "freekick", built: false, max: 10 },
+  { id: "penalty", built: true },
+  { id: "juggle", built: true },
+  { id: "freekick", built: true, max: 10 },
 ] as const;
 
 export type GameId = (typeof GAMES)[number]["id"];
