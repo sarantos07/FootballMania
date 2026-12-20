@@ -3,6 +3,7 @@ import { data } from "@/lib/data";
 import { t, type Lang } from "@/lib/i18n";
 import { paths } from "@/lib/paths";
 import { LangToggle } from "./LangToggle";
+import { Search } from "./Search";
 import { Goal } from "./pitch/Goal";
 import { PitchLines } from "./pitch/Lines";
 
@@ -30,6 +31,7 @@ export function SiteHeader({ lang, current }: { lang: Lang; current: "overview" 
             {dict.nav.leagues}
           </Link>
         </nav>
+        <Search lang={lang} labels={dict.search} />
         <LangToggle lang={lang} label={dict.nav.language} />
       </div>
     </header>

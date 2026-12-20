@@ -1,23 +1,44 @@
 /**
  * The pitch markings: touchlines and goal lines (from the top goal at 192px
  * down to the bottom goal above the footer), the halfway line and the centre
- * circle with its spot, corner arcs and waving corner flags, in Ballzy pixels. Rendered inside .page by
+ * circle with its spot, penalty areas at both ends, corner arcs and waving
+ * corner flags, in Ballzy pixels. Rendered inside .page by
  * SiteFooter, behind the content; pure CSS and SVG.
  */
 const R = 48; // centre circle radius, in pixels (--px)
 
-/** The ring's pixels, one rect each. */
-function ring() {
+/** A ring's pixels, one rect each; rows from `fromY` down (for the penalty arc). */
+function ring(R: number, fromY = 0) {
   const size = 2 * R + 1;
   const out = [];
-  for (let y = 0; y < size; y++) {
+  for (let y = fromY; y < size; y++) {
     for (let x = 0; x < size; x++) {
       // The pixel is on the ring if the circle passes through its square.
       const corners = [0, 1].flatMap((cx) => [0, 1].map((cy) => Math.hypot(x + cx - R - 0.5, y + cy - R - 0.5)));
-      if (Math.min(...corners) < R - 0.5 && Math.max(...corners) > R - 0.5) out.push(<rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} />);
+      if (Math.min(...corners) < R - 0.5 && Math.max(...corners) > R - 0.5) out.push(<rect key={`${x}-${y}`} x={x} y={y - fromY} width={1} height={1} />);
     }
   }
   return out;
+}
+
+// Penalty area, in pixels from the goal line (stylised, not to scale).
+const BOX_DEPTH = 44;
+const SPOT = 30; // penalty spot's middle row
+const D = 20; // radius of the arc outside the box, around the spot
+
+/** The penalty area, goal area, spot and arc; the bottom one is mirrored in CSS. */
+function PenaltyArea({ side }: { side: "top" | "bottom" }) {
+  const from = D + (BOX_DEPTH - SPOT); // first ring row outside the box
+  return (
+    <div className={`penalty penalty--${side}`}>
+      <span className="penalty__box" />
+      <span className="penalty__six" />
+      <span className="penalty__spot" />
+      <svg className="penalty__arc" viewBox={`0 0 ${2 * D + 1} ${2 * D + 1 - from}`} shapeRendering="crispEdges">
+        {ring(D, from)}
+      </svg>
+    </div>
+  );
 }
 
 const ARC = 6; // corner arc radius, in pixels
@@ -71,8 +92,10 @@ export function PitchLines() {
   return (
     <div className="pitch-lines" aria-hidden="true">
       <span className="pitch-lines__half" />
+      <PenaltyArea side="top" />
+      <PenaltyArea side="bottom" />
       <svg className="pitch-lines__circle" viewBox={`0 0 ${2 * R + 1} ${2 * R + 1}`} shapeRendering="crispEdges">
-        {ring()}
+        {ring(R)}
         <rect x={R - 1} y={R - 1} width={3} height={3} />
       </svg>
       {CORNERS.map((c) => (

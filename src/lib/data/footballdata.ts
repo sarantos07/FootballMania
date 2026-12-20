@@ -128,8 +128,8 @@ function competition(code: LeagueCode): string {
 
 /** Greek clubs in the Champions League, matched loosely by name. */
 const GREEK: Array<[RegExp, string]> = [
-  [/olymp/i, "Ολυμπιακός"],
-  [/paok/i, "ΠΑΟΚ"],
+  [/olympia[kc]os/i, "Ολυμπιακός"], // not Olympique (Marseille, Lyon)
+  [/\bpaok\b/i, "ΠΑΟΚ"],
   [/panathina/i, "Παναθηναϊκός"],
   [/\baek\b/i, "ΑΕΚ"],
 ];

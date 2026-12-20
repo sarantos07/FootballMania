@@ -64,9 +64,13 @@ export default async function OverviewPage({ params }: PageProps<"/[lang]">) {
           )}
         </div>
         <div className="league-grid">
-          {leagues.map((league, i) => (
-            <LeagueCard key={league.code} league={league} top={tables[i].slice(0, 3)} lang={lang} />
-          ))}
+          {/* The UEFA competitions first, then the leagues. */}
+          {leagues
+            .map((league, i) => ({ league, top: tables[i].slice(0, 3) }))
+            .sort((a, b) => Number(b.league.kind === "cup") - Number(a.league.kind === "cup"))
+            .map(({ league, top }) => (
+              <LeagueCard key={league.code} league={league} top={top} lang={lang} />
+            ))}
         </div>
         <MoreLeagues lang={lang} />
       </main>

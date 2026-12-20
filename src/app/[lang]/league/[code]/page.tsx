@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Flag, LeagueLogo } from "@/components/LeagueMarks";
 import { notFound } from "next/navigation";
 import { KnockoutBracket, LeagueChips, MoreLeagues, StandingsTable, ZoneLegend } from "@/components/football";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
@@ -49,8 +50,12 @@ export default async function LeaguePage({ params }: PageProps<"/[lang]/league/[
             <span aria-hidden="true">/</span>
             <span aria-current="page">{league.name}</span>
           </nav>
-          <h1 className="display-xl">{league.name}</h1>
-          <p className="muted" style={{ margin: 0 }}>
+          <div className="league-title">
+            <LeagueLogo code={league.code} size="l" />
+            <h1 className="display-xl">{league.name}</h1>
+          </div>
+          <p className="muted league-subtitle" style={{ margin: 0 }}>
+            <Flag code={league.code} />
             {league.country[lang]}
             {league.matchday > 0 && ` · ${dict.matchday} ${league.matchday}`} · {dict.season} {league.season}
           </p>

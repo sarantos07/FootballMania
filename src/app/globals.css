@@ -286,6 +286,109 @@ html.is-scrolled {
   }
 }
 
+/* Header search (Search.tsx) */
+.search {
+  position: relative;
+}
+.search__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: rgba(243, 239, 227, 0.06);
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.search__button:hover,
+.search__button[aria-expanded="true"] {
+  border-color: var(--lime);
+  color: var(--color-text);
+}
+.search__panel {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(420px, calc(100vw - 24px));
+  padding: 10px;
+  border-radius: 16px;
+  background: #fbf7ee;
+  color: #141414;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+.search__input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid rgba(20, 20, 20, 0.15);
+  border-radius: 10px;
+  background: #fff;
+  color: #141414;
+  font: inherit;
+  font-size: 16px; /* no zoom on iOS */
+}
+.search__input:focus {
+  outline: 2px solid #8bbf3a;
+  outline-offset: 1px;
+}
+.search__results {
+  max-height: min(60vh, 440px);
+  overflow-y: auto;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.search__result {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: #141414;
+}
+.search__result[data-active] {
+  background: rgba(198, 243, 107, 0.45);
+}
+.search__name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #6b6658;
+  white-space: nowrap;
+}
+.search__empty {
+  padding: 10px;
+  color: #6b6658;
+}
+@media (max-width: 720px) {
+  .search {
+    margin-left: auto;
+  }
+  .search__label {
+    display: none;
+  }
+  .search__button {
+    padding: 8px;
+  }
+  .site-header__inner .search + .lang-toggle {
+    margin-left: 0;
+  }
+  .search__panel {
+    position: fixed;
+    top: calc(var(--header-h) + 8px);
+    right: 12px;
+  }
+}
+
 .lang-toggle {
   display: inline-flex;
   gap: 2px;
@@ -480,6 +583,78 @@ button,
   background: var(--color-surface-alt);
   color: var(--color-text-muted);
 }
+/* Flags and league logos (LeagueMarks.tsx) */
+.code-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.flag {
+  display: inline-block;
+  width: 20px;
+  height: 15px;
+  flex: none;
+  border-radius: 2px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+.league-logo {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 5px;
+  border-radius: 10px;
+  background: #fbf7ee;
+  box-shadow: 0 0 0 1px rgba(20, 20, 20, 0.08);
+  color: #6b6658;
+}
+.league-logo img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.league-logo--s {
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 6px;
+}
+.league-logo--l {
+  width: 64px;
+  height: 64px;
+  padding: 7px;
+  border-radius: 14px;
+}
+.league-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+.league-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.more-leagues__link .league-logo {
+  grid-row: span 2;
+}
+.more-leagues__country {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .league-logo--l {
+    width: 48px;
+    height: 48px;
+    padding: 5px;
+  }
+}
+
 .mini-rows {
   list-style: none;
   margin: 0;
@@ -1558,6 +1733,9 @@ html.motion .ballzy__bubble {
   .more-leagues__link .chip__code {
     grid-row: auto;
   }
+  .more-leagues__link .league-logo {
+    grid-row: auto;
+  }
 }
 
 /* ---------- Pitch furniture: goals (Goal.tsx) and the stand (Stand.tsx) */
@@ -1691,6 +1869,50 @@ body {
 }
 .pitch-goal--bottom {
   position: relative; /* over the bottom goal line */
+}
+/* Penalty areas (Lines.tsx), in --px units from the goal line. */
+.penalty {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(52 * var(--px));
+}
+.penalty--top {
+  top: 0;
+}
+.penalty--bottom {
+  bottom: 0;
+  scale: 1 -1;
+}
+.penalty > * {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.penalty__box,
+.penalty__six {
+  top: 0;
+  border: var(--px) solid var(--line);
+  border-top: 0;
+}
+.penalty__box {
+  width: min(calc(240 * var(--px)), calc(100% - 24px));
+  height: calc(44 * var(--px));
+}
+.penalty__six {
+  width: calc(120 * var(--px));
+  height: calc(16 * var(--px));
+}
+.penalty__spot {
+  top: calc(29 * var(--px));
+  width: calc(3 * var(--px));
+  height: calc(3 * var(--px));
+  background: var(--line);
+}
+.penalty__arc {
+  top: calc(44 * var(--px));
+  width: calc(41 * var(--px));
+  fill: var(--line);
 }
 /* Corner arcs and flags, anchored on the corner pixel of the border
    (the border sits outside the padding box, so the corner is at -px). */

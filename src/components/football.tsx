@@ -4,6 +4,7 @@ import { FEATURED, LEAGUES } from "@/lib/data/leagues";
 import type { CompetitionKind, KnockoutRound, League, Match, Result, StandingRow, Team, Tie } from "@/lib/data/types";
 import { formatDate, signed, t, teamName, type Lang } from "@/lib/i18n";
 import { CrestImage } from "./CrestImage";
+import { CodeMark, LeagueLogo } from "./LeagueMarks";
 import { paths } from "@/lib/paths";
 
 export function Crest({ team, size = "s" }: { team: Team; size?: "s" | "m" | "l" }) {
@@ -35,11 +36,12 @@ export function LeagueCard({ league, top, lang }: { league: League; top: Standin
   return (
     <Link href={paths.league(lang, league.code)} className="card league-card">
       <div className="league-card__top">
-        <span className="code-badge label-s">{league.code}</span>
+        <LeagueLogo code={league.code} />
         <div className="league-card__titles">
           <h2 className="heading-m">{league.name}</h2>
           <span className="body-s muted">{league.country[lang]}</span>
         </div>
+        <CodeMark code={league.code} className="code-badge label-s" />
         <span className="label-s muted" title={league.uefaRank ? undefined : dict.europe}>
           {league.uefaRank ? `#${league.uefaRank}` : "UEFA"}
         </span>
@@ -70,8 +72,9 @@ export function LeagueChips({ current, lang }: { current: string; lang: Lang }) 
           className="chip label-m"
           aria-current={l.code === current ? "page" : undefined}
         >
-          <span className="chip__code label-s">{l.code}</span>
+          <LeagueLogo code={l.code} size="s" />
           {l.name}
+          <CodeMark code={l.code} className="chip__code label-s" />
         </Link>
       ))}
     </nav>
@@ -92,8 +95,10 @@ export function MoreLeagues({ lang, current, collapsible = false }: { lang: Lang
             aria-current={l.code === current ? "page" : undefined}
             prefetch={false}
           >
-            <span className="chip__code label-s">{l.code}</span>
-            <span className="more-leagues__country">{l.country[lang]}</span>
+            <LeagueLogo code={l.code} />
+            <span className="more-leagues__country">
+              {l.country[lang]} <CodeMark code={l.code} className="chip__code label-s" />
+            </span>
             <span className="body-s muted">{l.name}</span>
           </Link>
         </li>

@@ -12,6 +12,7 @@ const el = {
     description: "Βαθμολογίες των κορυφαίων ευρωπαϊκών πρωταθλημάτων και του Champions, Europa και Conference League σε μια ματιά.",
   },
   nav: { overview: "Επισκόπηση", leagues: "Πρωταθλήματα", language: "Γλώσσα" },
+  search: { open: "Αναζήτηση", placeholder: "Ομάδα, πρωτάθλημα ή χώρα…", empty: "Δεν βρέθηκε τίποτα", leagues: "Διοργανώσεις", teams: "Ομάδες" },
   overview: {
     title: "European Leagues",
     subtitle: "Βαθμολογίες σε μια ματιά · Πρωταθλήματα και Champions, Europa, Conference League · Σεζόν",
@@ -91,6 +92,7 @@ const en: Dictionary = {
     description: "Standings for Europe's top leagues and the Champions, Europa and Conference League at a glance.",
   },
   nav: { overview: "Overview", leagues: "Leagues", language: "Language" },
+  search: { open: "Search", placeholder: "Team, league or country…", empty: "Nothing found", leagues: "Competitions", teams: "Teams" },
   overview: {
     title: "European Leagues",
     subtitle: "Standings at a glance · Top leagues plus the Champions, Europa and Conference League · Season",
