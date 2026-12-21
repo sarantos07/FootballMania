@@ -2484,3 +2484,9 @@ html.motion .game-quip__bubble {
   max-width: 480px;
   margin: 0 auto;
 }
+.game-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}

@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { BODIES, HEADS, toRuns } from "@/components/ballzy/sprite";
 import { formatScore, maxScore, pick, type GameId } from "@/lib/games/catalog";
 import { readRecords, saveRecord } from "@/lib/games/records";
 import { t, type Lang } from "@/lib/i18n";
+import { paths } from "@/lib/paths";
 
 /** A still Ballzy (the same pixel art as the mascot), optionally talking. */
 export function BallzyMini({ talk = false }: { talk?: boolean }) {
@@ -106,9 +108,16 @@ export function GameShell({
       )}
       <div className="game-panel__foot">
         <RecordText key={phase.kind} id={id} lang={lang} />
-        <button type="button" className="game-btn game-btn--primary label-m" onClick={start}>
-          {phase.kind === "end" ? dict.again : dict.play} ▸
-        </button>
+        <div className="game-panel__actions">
+          {phase.kind === "end" && (
+            <Link href={paths.games(lang)} className="game-btn label-m">
+              ← {dict.back}
+            </Link>
+          )}
+          <button type="button" className="game-btn game-btn--primary label-m" onClick={start}>
+            {phase.kind === "end" ? dict.again : dict.play} ▸
+          </button>
+        </div>
       </div>
     </div>
   );
