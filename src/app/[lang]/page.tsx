@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { LeagueCard, MoreLeagues } from "@/components/football";
 import { HeroTitle, LeaderTicker } from "@/components/Hero";
+import { PitchPlayers } from "@/components/pitch/Players";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { data, LEAGUES, type League, type StandingRow } from "@/lib/data";
 import { knownLeaders } from "@/lib/data/leaders";
@@ -75,6 +76,7 @@ export default async function OverviewPage({ params }: PageProps<"/[lang]">) {
         <MoreLeagues lang={lang} />
       </main>
       <SiteFooter lang={lang} />
+      <PitchPlayers />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { pick } from "@/lib/games/catalog";
+import { play } from "@/lib/games/sound";
 import { t, type Lang } from "@/lib/i18n";
 import { Quip } from "./GameBits";
 
@@ -39,6 +40,7 @@ export function QuizRound({ questions, lang, onFinish }: { questions: Question[]
     const right = i === q.answer;
     if (right) setScore((s) => s + 1);
     setQuip(pick(right ? dict.quips.right : dict.quips.wrong));
+    play(right ? "right" : "wrong");
   };
 
   return (

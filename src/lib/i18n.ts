@@ -107,6 +107,7 @@ const el = {
     soon: "Σύντομα",
     play: "Παίξε",
     again: "Ξανά",
+    sound: "Ήχος",
     back: "Όλα τα παιχνίδια",
     newRecord: "Νέο ρεκόρ! 🏆",
     question: (n: number, total: number) => `Ερώτηση ${n}/${total}`,
@@ -115,6 +116,8 @@ const el = {
     final: (score: number, total: number) => `Σκορ ${score}/${total}`,
     finalStreak: (n: number) => `Σερί ${n}`,
     noData: "Δεν υπάρχουν αρκετά δεδομένα για αυτό το παιχνίδι αυτή τη στιγμή.",
+    loading: "Φορτώνω τα ρόστερ των ομάδων...",
+    retry: "Δοκίμασε ξανά",
     list: {
       quiz: { name: "Ballzy quiz", text: "Συμπλήρωσε τη χρονιά ή τον αριθμό που λείπει από ένα fun fact." },
       higher: { name: "Ψηλότερα ή χαμηλότερα", text: "Δύο ομάδες της ίδιας διοργάνωσης: ποια έχει περισσότερα ή λιγότερα;" },
@@ -137,7 +140,7 @@ const el = {
       age: (n: number) => `${n} ετών`,
     },
     juggle: {
-      start: "Πάτα τον Ballzy για να ξεκινήσεις!",
+      start: "Πάτα για να ξεκινήσεις και μετά κάθε φορά που πέφτει ο Ballzy!",
       final: (n: number) => (n === 1 ? "1 κεφαλάκι" : `${n} κεφαλάκια`),
     },
     penalty: {
@@ -275,6 +278,7 @@ const en: Dictionary = {
     soon: "Soon",
     play: "Play",
     again: "Again",
+    sound: "Sound",
     back: "All games",
     newRecord: "New record! 🏆",
     question: (n: number, total: number) => `Question ${n}/${total}`,
@@ -283,6 +287,8 @@ const en: Dictionary = {
     final: (score: number, total: number) => `Score ${score}/${total}`,
     finalStreak: (n: number) => `Streak ${n}`,
     noData: "There is not enough data for this game right now.",
+    loading: "Loading the squads...",
+    retry: "Try again",
     list: {
       quiz: { name: "Ballzy quiz", text: "Fill in the missing year or number in a fun fact." },
       higher: { name: "Higher or lower", text: "Two teams from the same competition: which has more, or fewer?" },
@@ -305,7 +311,7 @@ const en: Dictionary = {
       age: (n: number) => `${n} years old`,
     },
     juggle: {
-      start: "Tap Ballzy to start!",
+      start: "Tap to start, then every time Ballzy comes down!",
       final: (n: number) => (n === 1 ? "1 keepy-uppy" : `${n} keepy-uppies`),
     },
     penalty: {

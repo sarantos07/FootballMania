@@ -1499,6 +1499,15 @@ html.motion .hero-title__word--accent .hero-title__letter {
   height: 100%;
   cursor: pointer;
 }
+/* In the bottom corner he can stand over the game: taps there belong to the game. */
+@media (max-width: 1339px) {
+  body:has(.game-canvas) .ballzy {
+    pointer-events: none;
+  }
+  body:has(.game-canvas) .ballzy > :not(.ballzy__hit) {
+    pointer-events: auto;
+  }
+}
 .ballzy__hit:focus-visible {
   outline: 2px solid var(--lime);
   outline-offset: 6px;
@@ -2000,6 +2009,16 @@ body {
   }
 }
 
+/* Players passing in the free side margins of the home page (Players.tsx sets the box). */
+.pitch-players {
+  display: none;
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
 /* Ad boards (Boards.tsx): three each side of the top goal, standing on
    the goal line; only where they fit (>=1024px). */
 .ad-boards {
@@ -2210,6 +2229,13 @@ html.motion .corner-flag__f2 { animation: flag-wave 0.9s linear -0.45s infinite;
 }
 .game-main {
   max-width: calc(720px + 2 * var(--gutter));
+}
+.game-sound {
+  /* Up into the breadcrumb row: no extra row above the game. */
+  align-self: flex-end;
+  margin-top: -52px;
+  padding: var(--space-8) var(--space-12);
+  line-height: 1;
 }
 .game-panel {
   display: flex;
@@ -2437,7 +2463,7 @@ html.motion .game-quip__bubble {
   cursor: pointer;
 }
 .game-canvas--tall {
-  max-width: 280px;
+  max-width: 360px;
   margin: 0 auto;
 }
 .game-options--3 {

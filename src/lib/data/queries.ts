@@ -64,10 +64,24 @@ export function sameTeam(a: Team, b: Team): boolean {
     if (a.nameEl && a.nameEl === b.nameEl) return true;
     const names = (t: Team) => [t.name, ...(t.aliases ?? [])].map(looseName);
     const bs = names(b);
-    return names(a).some((n) => n !== "" && bs.includes(n));
+    if (names(a).some((n) => n !== "" && bs.includes(n))) return true;
+    return a.provider ? isShortFor(b, a) : isShortFor(a, b);
   }
   if (a.id !== undefined || b.id !== undefined) return a.id === b.id;
   return a.slug === b.slug;
+}
+
+/**
+ * Highlightly often drops words that football-data.org keeps: "Brighton" is
+ * "Brighton Hove" (Brighton & Hove Albion FC) there. Every word must be in the
+ * club's names, one of them in the short name: so "Barcelona" is not
+ * "Espanyol" (RCD Espanyol de Barcelona).
+ */
+function isShortFor(team: Team, fd: Team): boolean {
+  const words = looseName(team.name).split("-");
+  const short = looseName(fd.name).split("-");
+  const all = [fd.name, ...(fd.aliases ?? [])].flatMap((n) => looseName(n).split("-"));
+  return words[0] !== "" && words.every((w) => all.includes(w)) && words.some((w) => short.includes(w));
 }
 
 /**
@@ -103,16 +117,20 @@ export async function getClub(code: LeagueCode, team: Team): Promise<ClubInfo | 
   }
 }
 
+/** For an empty answer (such as a 429 at the 10 requests/minute limit): asked again within half a minute. */
+const SOON = { stale: 30, revalidate: 10, expire: 30 };
+
 /** This season's squads of a competition (football-data.org competitions only). */
 export async function getSquads(code: LeagueCode): Promise<Squad[]> {
   "use cache";
   try {
     const squads = (await data.getSquads?.(code)) ?? [];
-    cacheLife("hours");
+    if (squads.some((s) => s.players.length)) cacheLife("hours");
+    else cacheLife(SOON);
     return squads;
   } catch (error) {
     console.error(`[squads] ${code} failed:`, error instanceof Error ? error.message : error);
-    cacheLife("minutes"); // try again soon
+    cacheLife(SOON);
     return [];
   }
 }

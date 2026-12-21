@@ -1,4 +1,4 @@
-import { FEATURED, type LeagueCode } from "@/lib/data";
+import { FEATURED, type LeagueCode, type Squad } from "@/lib/data";
 import { coveredByFootballData } from "@/lib/data/footballdata";
 import { getSquads, getStandings, sameTeam } from "@/lib/data/queries";
 import { teamName, type Lang } from "@/lib/i18n";
@@ -75,19 +75,22 @@ const TOP = 8;
  */
 export async function gamePlayers(lang: Lang): Promise<GamePlayer[]> {
   const codes: LeagueCode[] = FEATURED.filter((l) => l.kind === "league" && coveredByFootballData(l.code)).map((l) => l.code);
+  // Every squad before any table: if the limit is hit, only the "top clubs" filter is lost.
+  const loaded: Array<{ code: LeagueCode; squads: Squad[] }> = [];
+  for (const code of codes) loaded.push({ code, squads: await getSquads(code) });
   const out: GamePlayer[] = [];
-  for (const code of codes) {
-    const squads = await getSquads(code);
+  for (const { code, squads } of loaded) {
     if (!squads.length) continue;
     const rows = await getStandings(code).catch(() => []);
     const league = FEATURED.find((l) => l.code === code)!.name;
     for (const { team, players } of squads) {
       const row = rows.find((r) => sameTeam(r.team, team));
-      if (!row || row.position > TOP) continue;
+      // No row (the table came from another source, or not at all): keep the club.
+      if (row && row.position > TOP) continue;
       for (const p of players) {
         const position = p.position && POSITIONS[p.position];
         if (!position || !p.nationality || !p.dateOfBirth) continue;
-        out.push({ name: p.name, nationality: country(p.nationality, lang), position, born: p.dateOfBirth, league, club: teamName(row.team, lang) });
+        out.push({ name: p.name, nationality: country(p.nationality, lang), position, born: p.dateOfBirth, league, club: teamName(row?.team ?? team, lang) });
       }
     }
   }

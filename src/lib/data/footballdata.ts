@@ -147,6 +147,13 @@ const GREEK: Array<[RegExp, string]> = [
   [/\baek\b/i, "ΑΕΚ"],
 ];
 
+/** Highlightly's names for clubs that share too few words with football-data.org's. */
+const OTHER_NAMES: Record<string, string> = {
+  "Stade Rennais FC 1901": "Rennes",
+  NEC: "NEC Nijmegen",
+  AZ: "AZ Alkmaar",
+};
+
 function toTeam(team: FdTeam, config: LeagueConfig): Team {
   const name = team.shortName || team.name;
   const slug = slugify(name);
@@ -159,7 +166,7 @@ function toTeam(team: FdTeam, config: LeagueConfig): Team {
     id: team.id,
     logo: team.crest ?? undefined,
     provider: "football-data",
-    aliases: [team.name],
+    aliases: OTHER_NAMES[team.name] ? [team.name, OTHER_NAMES[team.name]] : [team.name],
   };
 }
 

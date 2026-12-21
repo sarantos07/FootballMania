@@ -1,6 +1,8 @@
 import { cacheLife } from "next/cache";
 import type { LeagueCode } from "@/lib/data/types";
-import type { Lang } from "@/lib/i18n";
+import { GAMES, formatScore, type GameId } from "@/lib/games/catalog";
+import type { Records } from "@/lib/games/records";
+import { t, type Lang } from "@/lib/i18n";
 import { generate, textOf, type Content } from "./gemini";
 import { TOOLS, runTool } from "./tools";
 
@@ -30,17 +32,36 @@ const CHAT_RULES = [
   `You may also answer from general football knowledge (history, records, rules). If any part of your answer does not come from the tools, end the answer with a separate last line containing exactly ${GENERAL}`,
 ].join(" ");
 
+/** What a record counts, for the games without a maximum score. */
+const UNITS: Partial<Record<GameId, string>> = {
+  higher: "right answers in a row",
+  penalty: "shootouts won in a row",
+  juggle: "keepy-uppies",
+};
+
+function recordsRule(records: Records, lang: Lang): string {
+  const lines = GAMES.map(({ id }) => {
+    const record = records[id];
+    return `${t(lang).games.list[id].name}: ${record ? `${formatScore(id, record)} ${UNITS[id] ?? "points"}` : "no record yet"}`;
+  });
+  return [
+    `The user's personal best in this site's mini-games (/${lang}/games): ${lines.join("; ")}.`,
+    `Use these when they ask about their records or the games, and feel free to tease them playfully; don't bring them up otherwise. They need no tool and no ${GENERAL} line.`,
+  ].join(" ");
+}
+
 export interface ChatMessage {
   role: "user" | "model";
   text: string;
 }
 
 /** Answers the last user message, looking data up with the tools. */
-export async function chat(lang: Lang, history: ChatMessage[]): Promise<{ text: string; general: boolean }> {
+export async function chat(lang: Lang, history: ChatMessage[], records: Records): Promise<{ text: string; general: boolean }> {
   const contents: Content[] = history.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
+  const system = `${persona(lang)} ${CHAT_RULES} ${recordsRule(records, lang)}`;
   let missedPlayer = false;
   for (let step = 0; step < MAX_STEPS; step++) {
-    const answer = await generate({ system: `${persona(lang)} ${CHAT_RULES}`, contents, tools: TOOLS });
+    const answer = await generate({ system, contents, tools: TOOLS });
     contents.push(answer);
     const calls = answer.parts.filter((p) => p.functionCall).map((p) => p.functionCall!);
     if (!calls.length) {

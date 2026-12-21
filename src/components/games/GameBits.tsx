@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { BODIES, HEADS, toRuns } from "@/components/ballzy/sprite";
 import { formatScore, maxScore, pick, type GameId } from "@/lib/games/catalog";
 import { readRecords, saveRecord } from "@/lib/games/records";
+import { play as playSound, soundOn, startGame, stopGame, subscribeSound, toggleSound } from "@/lib/games/sound";
 import { t, type Lang } from "@/lib/i18n";
 import { paths } from "@/lib/paths";
 
@@ -63,6 +64,16 @@ export function RecordText({ id, lang }: { id: GameId; lang: Lang }) {
   return <span className="body-s muted">{record > 0 ? `${dict.record}: ${formatScore(id, record)}` : dict.noRecord}</span>;
 }
 
+/** Sound on/off, remembered in this browser. */
+function SoundToggle({ lang }: { lang: Lang }) {
+  const on = useSyncExternalStore(subscribeSound, soundOn, () => false);
+  return (
+    <button type="button" className="game-btn game-sound" aria-label={t(lang).games.sound} aria-pressed={on} onClick={toggleSound}>
+      <span aria-hidden="true">{on ? "🎵" : "🔇"}</span>
+    </button>
+  );
+}
+
 /** The end-of-game line: "Score 12/15", "Streak 4", "37 keepy-uppies". */
 function resultText(id: GameId, score: number, lang: Lang): string {
   const dict = t(lang).games;
@@ -86,10 +97,19 @@ export function GameShell({
   const dict = t(lang).games;
   const [phase, setPhase] = useState<Phase>({ kind: "intro" });
   const start = () => setPhase((p) => ({ kind: "play", round: p.kind === "play" ? p.round + 1 : Date.now() }));
-  const finish = (score: number) => setPhase({ kind: "end", score, isRecord: saveRecord(id, score), quip: pick(dict.quips.end) });
+  const finish = (score: number) => {
+    playSound("end");
+    setPhase({ kind: "end", score, isRecord: saveRecord(id, score), quip: pick(dict.quips.end) });
+  };
 
-  if (phase.kind === "play") return <div key={phase.round}>{play(finish)}</div>;
-  return (
+  // Also cleans up when the player leaves the page in the middle of a game.
+  useEffect(() => {
+    if (phase.kind !== "play") return;
+    startGame();
+    return stopGame;
+  }, [phase.kind]);
+
+  const panel = phase.kind === "play" ? <div key={phase.round}>{play(finish)}</div> : (
     <div className="card game-panel">
       <div className="game-panel__head">
         <GameIcon id={id} />
@@ -120,5 +140,11 @@ export function GameShell({
         </div>
       </div>
     </div>
+  );
+  return (
+    <>
+      <SoundToggle lang={lang} />
+      {panel}
+    </>
   );
 }

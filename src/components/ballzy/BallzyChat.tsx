@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { readRecords } from "@/lib/games/records";
 import { t, type Lang } from "@/lib/i18n";
 
 interface Message {
@@ -96,7 +97,7 @@ export function BallzyChat({ lang, open, onClose, onTalk }: { lang: Lang; open: 
       const res = await fetch("/api/ballzy/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lang, messages: history.map(({ role, text }) => ({ role, text })) }),
+        body: JSON.stringify({ lang, messages: history.map(({ role, text }) => ({ role, text })), records: readRecords() }),
       });
       const json = (await res.json()) as { text?: string; general?: boolean; error?: string };
       reply = json.text

@@ -2,86 +2,117 @@
 
 import { useEffect, useRef, useState } from "react";
 import { pick } from "@/lib/games/catalog";
+import { BOOT_TOP, GROUND, H, SIZE, W, hits, kick, newBall, step, type Ball } from "@/lib/games/juggle";
+import { play } from "@/lib/games/sound";
 import { t, type Lang } from "@/lib/i18n";
 import { GameShell, Quip } from "./GameBits";
-import { COLORS, confetti, drawBall, drawPitch, motionOn, toLogical } from "./pixel";
+import { COLORS, confetti, drawBall, drawPitch, dust, motionOn, toLogical } from "./pixel";
 
-const W = 160;
-const H = 220;
-const GROUND = H - 14;
-const SIZE = 24; // the ball, in logical pixels
 const MILESTONES = [10, 25, 50, 75, 100, 150, 200];
+const SWING_MS = 260; // how long the foot shows after a tap
+const SQUASH_MS = 160;
+
+type Phase = "ready" | "play" | "over";
+
+function drawGround(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = COLORS.dark;
+  ctx.fillRect(0, GROUND, W, H - GROUND);
+  ctx.fillStyle = "#3f5c34";
+  ctx.fillRect(0, GROUND + 1, W, H - GROUND - 1);
+  ctx.fillStyle = "#4f7340";
+  for (let x = 0; x < W; x += 24) ctx.fillRect(x, GROUND + 1, 12, H - GROUND - 1);
+  ctx.fillStyle = COLORS.lime;
+  for (let x = 3; x < W; x += 11) ctx.fillRect(x, GROUND - 1 - (x % 2), 1, 2 + (x % 2)); // blades of grass
+}
+
+/** A leg from below the picture, with the top of its boot at (x, y). */
+function drawFoot(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  const px = (dx: number, dy: number, w: number, h: number, c: string) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(Math.round(x) + dx, Math.round(y) + dy, w, h);
+  };
+  px(-12, 7, 10, H, COLORS.dark);
+  px(-11, 8, 8, 7, COLORS.orange); // sock
+  px(-11, 15, 8, H, COLORS.skin);
+  px(-13, -1, 28, 10, COLORS.dark);
+  px(-12, 0, 26, 8, COLORS.lime); // boot
+  px(-12, 6, 26, 2, COLORS.line); // sole
+  px(0, 1, 1, 3, COLORS.dark); // laces
+  px(3, 1, 1, 3, COLORS.dark);
+  px(6, 1, 1, 3, COLORS.dark);
+}
 
 function Round({ lang, onFinish }: { lang: Lang; onFinish: (score: number) => void }) {
   const dict = t(lang).games;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [kicks, setKicks] = useState(0);
   const [quip, setQuip] = useState<string | null>(dict.juggle.start);
-  const game = useRef({ x: W / 2, y: H / 2, vx: 0, vy: 0, angle: 0, started: false, over: false, kicks: 0, lastKick: 0 });
+  const ball = useRef<Ball | null>(null);
+  const phase = useRef<Phase>("ready");
+  const swing = useRef({ x: 0, y: 0, at: -Infinity, hit: false });
   const effects = useRef<Array<(ctx: CanvasRenderingContext2D) => boolean>>([]);
 
   useEffect(() => {
+    const b = (ball.current = newBall());
     const ctx = canvas.current!.getContext("2d")!;
     let frame = 0;
+    let end: ReturnType<typeof setTimeout> | undefined;
     let last = performance.now();
     const loop = (now: number) => {
       const dt = Math.min(2, (now - last) / (1000 / 60)); // in 60 fps frames
       last = now;
-      const g = game.current;
-      if (g.started && !g.over) {
-        g.vy += (0.22 + Math.min(g.kicks, 80) * 0.003) * dt;
-        g.x += g.vx * dt;
-        g.y += g.vy * dt;
-        g.angle += g.vx * 0.06 * dt;
-        if (g.x < SIZE / 2 || g.x > W - SIZE / 2) {
-          g.x = Math.max(SIZE / 2, Math.min(W - SIZE / 2, g.x));
-          g.vx *= -0.8;
-        }
-        if (g.y < SIZE / 2) {
-          g.y = SIZE / 2;
-          g.vy = Math.abs(g.vy) * 0.5;
-        }
-        if (g.y + SIZE / 2 >= GROUND) {
-          g.y = GROUND - SIZE / 2;
-          g.over = true;
-          setQuip(pick(dict.quips.end));
-          setTimeout(() => onFinish(g.kicks), 1300);
-        }
+      if (phase.current === "play" && step(b, dt)) {
+        phase.current = "over";
+        play("miss");
+        if (motionOn()) effects.current.push(dust(b.x, GROUND));
+        setQuip(pick(dict.quips.end));
+        end = setTimeout(() => onFinish(b.kicks), 1300);
       }
       drawPitch(ctx, W, H);
-      ctx.fillStyle = COLORS.line;
-      ctx.fillRect(0, GROUND, W, 1);
+      drawGround(ctx);
       // Shadow: smaller the higher the ball is.
-      const shadow = Math.max(4, SIZE - (GROUND - g.y) / 8);
-      ctx.fillStyle = "rgba(0,0,0,0.35)";
-      ctx.fillRect(Math.round(g.x - shadow / 2), GROUND + 2, Math.round(shadow), 2);
-      drawBall(ctx, g.x, g.y, SIZE, g.angle);
-      effects.current = effects.current.filter((step) => step(ctx));
+      const shadow = Math.max(8, SIZE - (GROUND - b.y) / 8);
+      ctx.fillStyle = "rgba(0,0,0,0.4)";
+      ctx.fillRect(Math.round(b.x - shadow / 2), GROUND + 4, Math.round(shadow), 3);
+      const s = swing.current;
+      const since = now - s.at;
+      if (phase.current === "ready") drawFoot(ctx, W / 2, BOOT_TOP);
+      else if (since < SWING_MS) drawFoot(ctx, s.x, s.y + Math.max(0, since / SWING_MS - 0.3) * 50); // up at once, then away
+      const squash = s.hit && since < SQUASH_MS && motionOn() ? 0.22 * (1 - since / SQUASH_MS) : 0;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(1 + squash, 1 - squash);
+      drawBall(ctx, 0, 0, SIZE, b.angle);
+      ctx.restore();
+      effects.current = effects.current.filter((draw) => draw(ctx));
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(end);
+    };
   }, [dict, onFinish]);
 
-  const kick = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const g = game.current;
-    if (g.over) return;
+  const tap = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const b = ball.current;
+    if (!b || phase.current === "over") return;
     const p = toLogical(canvas.current!, e);
-    const reach = SIZE / 2 + (e.pointerType === "touch" ? 10 : 6);
-    if (Math.hypot(p.x - g.x, p.y - g.y) > reach) return;
-    const now = performance.now();
-    if (now - g.lastKick < 120) return;
-    g.lastKick = now;
-    g.started = true;
-    // Hit it on its left side and it flies right, and the other way round.
-    g.vx = Math.max(-3, Math.min(3, (g.x - p.x) * 0.3 + (Math.random() - 0.5) * 0.6));
-    g.vy = -6.2;
-    g.kicks++;
-    setKicks(g.kicks);
-    if (MILESTONES.includes(g.kicks)) {
+    const first = phase.current === "ready"; // the first tap counts wherever it lands
+    const hit = first || hits(b, p.x, p.y, e.pointerType === "touch");
+    const foot = hit ? { x: b.x, y: b.y + SIZE / 2 - 2 } : { x: p.x, y: Math.max(p.y, H * 0.5) };
+    swing.current = { ...foot, at: performance.now(), hit };
+    if (!hit) return; // too early or too far: the foot swings at nothing
+    phase.current = "play";
+    kick(b, first ? b.x : p.x, Math.random);
+    setKicks(b.kicks);
+    play("kick");
+    if (motionOn()) effects.current.push(dust(foot.x, foot.y));
+    if (MILESTONES.includes(b.kicks)) {
       setQuip(pick(dict.quips.right));
-      if (motionOn()) effects.current.push(confetti(g.x, g.y));
-    } else if (g.kicks === 1) setQuip(null);
+      play("goal");
+      if (motionOn()) effects.current.push(confetti(b.x, b.y));
+    } else if (first) setQuip(null);
   };
 
   return (
@@ -92,7 +123,7 @@ function Round({ lang, onFinish }: { lang: Lang; onFinish: (score: number) => vo
           {dict.score}: {kicks}
         </span>
       </div>
-      <canvas ref={canvas} width={W} height={H} className="game-canvas game-canvas--tall" onPointerDown={kick} />
+      <canvas ref={canvas} width={W} height={H} className="game-canvas game-canvas--tall" onPointerDown={tap} />
       <Quip text={quip} />
     </div>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { pick, shuffle } from "@/lib/games/catalog";
 import type { GameLeague, GameTeam } from "@/lib/games/data";
+import { play } from "@/lib/games/sound";
 import { t, type Lang } from "@/lib/i18n";
 import { GameShell, Quip } from "./GameBits";
 
@@ -93,6 +94,7 @@ function Round({ leagues, lang, onFinish }: { leagues: GameLeague[]; lang: Lang;
     const right = i === winner;
     if (right) setStreak((s) => s + 1);
     setQuip(pick(right ? dict.quips.right : dict.quips.wrong));
+    play(right ? "right" : "wrong");
   };
 
   return (

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { pick, shuffle } from "@/lib/games/catalog";
 import type { GamePlayer } from "@/lib/games/players";
+import { play } from "@/lib/games/sound";
 import { t, type Lang } from "@/lib/i18n";
 import { GameShell, Quip } from "./GameBits";
 
@@ -79,6 +80,7 @@ function Round({ players, lang, onFinish }: { players: GamePlayer[]; lang: Lang;
     const right = i === answer;
     if (right) setScore((s) => s + pointsFor(clues));
     setQuip(pick(right ? dict.quips.right : dict.quips.wrong));
+    play(right ? "right" : "wrong");
   };
 
   const p = q.player;
@@ -135,7 +137,57 @@ function Round({ players, lang, onFinish }: { players: GamePlayer[]; lang: Lang;
   );
 }
 
-export function PlayerQuiz({ players, lang }: { players: GamePlayer[]; lang: Lang }) {
-  if (players.length < ROUND * 2) return <p className="notice body-s">{t(lang).games.noData}</p>;
+// The squads' API allows 10 requests a minute: these retries outlast a used-up minute.
+const RETRY_MS = 15_000;
+const TRIES = 6;
+
+/** The players, asked for by the browser until there are enough for a full round. */
+function usePlayers(lang: Lang) {
+  const [players, setPlayers] = useState<GamePlayer[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = async (left: number) => {
+      const list: GamePlayer[] = await fetch(`/api/games/players?lang=${lang}`, { signal: abort.signal })
+        .then((r) => (r.ok ? r.json() : []))
+        .catch(() => []);
+      if (abort.signal.aborted) return;
+      if (makeRound(list).length === ROUND) setPlayers(list);
+      else if (left > 1) timer = setTimeout(() => load(left - 1), RETRY_MS);
+      else setFailed(true);
+    };
+    load(TRIES);
+    return () => {
+      abort.abort();
+      clearTimeout(timer);
+    };
+  }, [lang, attempt]);
+
+  const retry = () => {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  };
+  return { players, failed, retry };
+}
+
+export function PlayerQuiz({ lang }: { lang: Lang }) {
+  const dict = t(lang).games;
+  const { players, failed, retry } = usePlayers(lang);
+  if (!players)
+    return (
+      <div className="card game-panel" aria-live="polite">
+        <Quip text={failed ? dict.noData : dict.loading} />
+        {failed && (
+          <div className="game-panel__actions">
+            <button type="button" className="game-btn game-btn--primary label-m" onClick={retry}>
+              {dict.retry}
+            </button>
+          </div>
+        )}
+      </div>
+    );
   return <GameShell id="player" lang={lang} play={(finish) => <Round players={players} lang={lang} onFinish={finish} />} />;
 }

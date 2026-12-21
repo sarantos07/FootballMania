@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { pick } from "@/lib/games/catalog";
+import { play } from "@/lib/games/sound";
 import { t, type Lang } from "@/lib/i18n";
 import { GameShell, Quip } from "./GameBits";
 import { COLORS, confetti, drawBall, drawGoal, drawPitch, drawPlayer, motionOn, toLogical } from "./pixel";
@@ -152,6 +153,7 @@ function Round({ lang, onFinish }: { lang: Lang; onFinish: (score: number) => vo
       setCpu(nextCpu);
       const good = byPlayer === scored; // your goal, or their miss
       setQuip(good ? `${dict.penalty[outcome]} ${pick(dict.quips.right)}` : `${dict.penalty[outcome]} 😬`);
+      play(good && scored ? "goal" : "miss");
       if (good && scored && motionOn()) effects.current.push(confetti(to.x, to.y));
     }, FLIGHT_MS);
     setTimeout(() => {
@@ -189,6 +191,7 @@ function Round({ lang, onFinish }: { lang: Lang; onFinish: (score: number) => vo
     shot.current = { from: SPOT, to, start: clock(), keeperZone, outcome, byPlayer: true };
     setPhase("flight");
     setQuip(null);
+    play("kick");
     settle(true, outcome, to);
   };
 
@@ -206,10 +209,12 @@ function Round({ lang, onFinish }: { lang: Lang; onFinish: (score: number) => vo
     shot.current = { from: SPOT, to, start: clock(), keeperZone: zone, outcome, byPlayer: false };
     setPhase("flight");
     setQuip(null);
+    play("kick");
     settle(false, outcome, to);
   };
 
   const nextMatch = () => {
+    play("whistle");
     setYou([]);
     setCpu([]);
     setPhase("aim");

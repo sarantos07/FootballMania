@@ -13,7 +13,6 @@ import factsEl from "@/data/facts/el.json";
 import factsEn from "@/data/facts/en.json";
 import { BUILT_GAMES, isBuiltGame, type GameId } from "@/lib/games/catalog";
 import { gameLeagues } from "@/lib/games/data";
-import { gamePlayers } from "@/lib/games/players";
 import { LANGS, isLang, t, type Lang } from "@/lib/i18n";
 import { paths } from "@/lib/paths";
 
@@ -40,7 +39,7 @@ async function Game({ id, lang }: { id: GameId; lang: Lang }) {
     case "crest":
       return <CrestQuiz leagues={await gameLeagues(lang)} lang={lang} />;
     case "player":
-      return <PlayerQuiz players={await gamePlayers(lang)} lang={lang} />;
+      return <PlayerQuiz lang={lang} />;
     case "penalty":
       return <Penalty lang={lang} />;
     case "freekick":
